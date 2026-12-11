@@ -1,6 +1,6 @@
 // Deployed public boundary, Auth origin handling, and statelessness.
 //
-// These are black-box checks against the deployment under test: no Dokploy,
+// These are black-box checks against the deployment under test: no hosting,
 // Supabase, or Umami internals are mocked. The route assertions come from the
 // shared deployment-boundary module, which the `verify:deployment` CLI also
 // uses, so the canonical origin contract exists once.
@@ -159,7 +159,7 @@ const statelessBoundary = {
       },
     );
     assertStatus(response, 404, "development recorder");
-    return "the development recorder is absent in production (404), so the running service needs no local application files";
+    return "the development recorder is absent in production (404)";
   },
 };
 
@@ -169,10 +169,10 @@ const dataIndependence = {
   core: true,
   required: (config) => Boolean(config.baseUrl && config.supabase),
   skipNote:
-    "RELEASE_BASE_URL and Supabase environment variables are required to prove data survives a container replacement",
+    "RELEASE_BASE_URL and Supabase environment variables are required to check persisted data",
   async run(config) {
     const count = await countOrders(config);
-    return `the existing Supabase orders table is readable directly (${count} rows), independent of the Flipper container's filesystem`;
+    return `the existing Supabase orders table is readable directly (${count} rows)`;
   },
 };
 

@@ -3,7 +3,7 @@
 // The gate uses the same project the deployment uses (never a mock): it clears
 // the token's rows before the golden replay, exports them for the fixture
 // comparison through the checked-in mocker tooling, and verifies that the
-// persisted data lives in Supabase rather than the Flipper container.
+// persisted data is readable directly from Supabase.
 const { assertStatus, httpFetch } = require("./http.js");
 
 function adminHeaders(config, extra = {}) {

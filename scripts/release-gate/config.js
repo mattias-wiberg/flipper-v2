@@ -60,7 +60,7 @@ function parseBaseUrl(value, errors) {
     errors.push({
       variable: "RELEASE_BASE_URL",
       message:
-        "RELEASE_BASE_URL must use https; http is only accepted for a local container",
+        "RELEASE_BASE_URL must use https; http is only accepted for a loopback address",
     });
     return null;
   }
@@ -80,7 +80,6 @@ function missingSentence(missing) {
  *   supabase: { url: string, serviceRoleKey: string } | null,
  *   umami: { url: string, username: string, password: string, websiteId: string } | null,
  *   local: { enabled: boolean, install: boolean },
- *   container: boolean,
  *   reportPath: string,
  *   errors: Array<{ variable: string, message: string }>,
  *   notes: string[],
@@ -188,7 +187,6 @@ function parseGateConfig(env = process.env) {
       enabled: isEnabled(env.RELEASE_GATE_LOCAL),
       install: isEnabled(env.RELEASE_GATE_INSTALL),
     },
-    container: isEnabled(env.RELEASE_GATE_CONTAINER),
     reportPath: read(env, "RELEASE_GATE_REPORT") || DEFAULT_REPORT_PATH,
     errors,
     notes,

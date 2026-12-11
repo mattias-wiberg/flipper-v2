@@ -8,8 +8,8 @@ import { getUmamiConfig, getUmamiScriptAttributes } from "@/lib/analytics";
 // them when it prerenders pages, so the build decides whether those pages
 // carry the tracker and runtime values must match.
 //
-// Invalid or partial configuration renders nothing here; build validation
-// (scripts/validate-production-env.mjs) warns by variable name only.
+// Invalid or partial configuration renders nothing here. The optional
+// `npm run verify:env -- --build` check warns by variable name only.
 // When analytics is disabled nothing is rendered, so the browser never makes
 // an outbound analytics request and local development and tests stay silent.
 export function Analytics() {

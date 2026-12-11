@@ -27,7 +27,6 @@ describe("release-gate configuration", () => {
     expect(parsed.supabase).toBeNull();
     expect(parsed.umami).toBeNull();
     expect(parsed.local.enabled).toBe(false);
-    expect(parsed.container).toBe(false);
     expect(parsed.errors).toEqual([]);
     expect(parsed.notes.join(" ")).toContain("RELEASE_BASE_URL");
   });
@@ -74,7 +73,7 @@ describe("release-gate configuration", () => {
     expect(parsed.errors[0]?.message).not.toContain("beta.example.test");
   });
 
-  it("requires https except for a local container", () => {
+  it("requires https except for loopback addresses", () => {
     expect(
       config({ RELEASE_BASE_URL: "http://beta.example.test" }).errors,
     ).toHaveLength(1);
@@ -98,12 +97,11 @@ describe("release-gate configuration", () => {
   it("selects optional local evidence only when explicitly enabled", () => {
     const parsed = config({
       RELEASE_GATE_LOCAL: "1",
-      RELEASE_GATE_CONTAINER: "true",
+      RELEASE_GATE_INSTALL: "true",
     });
 
     expect(parsed.local.enabled).toBe(true);
-    expect(parsed.local.install).toBe(false);
-    expect(parsed.container).toBe(true);
+    expect(parsed.local.install).toBe(true);
   });
 
   it("reads the evidence path from the environment without touching a fixed file", () => {

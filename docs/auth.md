@@ -1,20 +1,12 @@
 # Auth Lifecycle on the Public Origin
 
-This document defines how the Supabase Auth lifecycle maps onto Flipper's
-configured public origin during the Vercel-to-Dokploy migration phase, what the
-repository and unattended live checks prove, and which checks remain
-operator-gated. The existing Supabase project (`tetsknwxsintaitiufgx`, Flipper
-v2) remains the authoritative production service for Auth; nothing here
-modifies its schema, policies, token model, or deal semantics. The plane-level
-operator entry point is [`docs/operations.md`](operations.md), which places
-this provider configuration in the first-deployment and incident flows.
+The managed Supabase project `tetsknwxsintaitiufgx` provides production Auth.
+See [Operations](operations.md) for the release and recovery checklist.
 
-## Origin Contract (Migration Phase)
+## Origin Contract
 
-The configured public origin is `https://beta.flipper.mattiaswiberg.com`
-(`site-url.config.json`, required `NEXT_PUBLIC_SITE_URL`, strict startup
-validation). During the migration the apex `https://flipper.mattiaswiberg.com`
-stays on Vercel; see `docs/dokploy.md` for the final cutover steps.
+Set `NEXT_PUBLIC_SITE_URL` to `https://flipper.mattiaswiberg.com`, the canonical
+origin defined in `site-url.config.json`.
 
 All Auth origin behavior uses the configured origin:
 
@@ -24,10 +16,10 @@ All Auth origin behavior uses the configured origin:
   local development derives `http://localhost:3000` (or the configured local
   value) from the local request.
 - Sign-up verification sends `emailRedirectTo`
-  `https://beta.flipper.mattiaswiberg.com/auth/callback`
+  `https://flipper.mattiaswiberg.com/auth/callback`
   (`app/actions.ts` `signUpAction`).
 - Password recovery sends
-  `https://beta.flipper.mattiaswiberg.com/auth/callback?redirect_to=%2Fauthenticated%2Freset-password`
+  `https://flipper.mattiaswiberg.com/auth/callback?redirect_to=%2Fauthenticated%2Freset-password`
   (`app/actions.ts` `forgotPasswordAction`).
 - `/auth/callback` exchanges the authorization code and returns only to safe
   local paths on the configured origin: `/authenticated/deals` by default and
@@ -51,7 +43,7 @@ All Auth origin behavior uses the configured origin:
   `/authenticated/deals`, and refreshes expiring session cookies on both
   redirect and pass-through responses.
 
-## Supabase Auth Provider Configuration (operator-owned)
+## Supabase Auth Provider Configuration
 
 Configure in the existing Supabase project's Auth settings (Dashboard
 `https://supabase.com/dashboard/project/tetsknwxsintaitiufgx/auth/configuration`,
@@ -59,25 +51,19 @@ or the equivalent Management API call). The expected state:
 
 | Setting            | Required value                                                                                                                                                       |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Site URL           | `https://beta.flipper.mattiaswiberg.com`                                                                                                                             |
-| Redirect allowlist | `https://flipper.mattiaswiberg.com/`, `https://flipper.mattiaswiberg.com/**`, `https://beta.flipper.mattiaswiberg.com/`, `https://beta.flipper.mattiaswiberg.com/**` |
+| Site URL           | `https://flipper.mattiaswiberg.com` |
+| Redirect allowlist | `https://flipper.mattiaswiberg.com/`, `https://flipper.mattiaswiberg.com/**` |
 | Email SMTP         | A working SMTP provider so verification and recovery messages are delivered                                                                                          |
-| Email templates    | `emails/*.html` absolute asset URLs pinned to the migration-phase beta origin                                                                                        |
+| Email templates    | `emails/*.html` with absolute asset URLs on the canonical origin |
 
-The redirect-allowlist row in this table is the canonical definition;
-`docs/operations.md` links to it instead of restating a different set. The
-apex pair is included for final cutover; the beta pair is required during the
-migration. The allowlist breadth matters: recovery links return through
-`/auth/callback?redirect_to=...` while verification links return through the
-bare `/auth/callback`. Both must be accepted. An exact-only entry such as
-`https://beta.flipper.mattiaswiberg.com/auth/callback` is too narrow and will
-fail the recovery flow.
+The allowlist covers verification at `/auth/callback` and recovery at
+`/auth/callback?redirect_to=...`. Removal of the legacy beta allowlist entries
+is tracked in [issue #97](https://github.com/mattias-wiberg/flipper-v2/issues/97).
 
-## Verified Without Credentials (2026-10-08)
+## Historical Beta Verification (2026-10-08)
 
-These checks passed unattended against the production deployment and are
-reproducible without provider access. They are not a substitute for the
-operator-gated checklist below.
+These checks passed against the former Dokploy beta deployment. The operator
+checklist below applies to the current release.
 
 - `npx tsc --noEmit`, `npx jest --runInBand` (22 suites, 115 tests), the focused
   Prettier check on changed files, and the production `npm run build` with the
@@ -158,17 +144,12 @@ Credentials are held out of band and are never committed or documented.
   templates still reference apex asset URLs
   (`https://flipper.mattiaswiberg.com/favicon.ico`, the `…//documentation`
   footer link) while the repository `emails/*.html` pin the beta origin. The
-  Auth callback link itself is correct; syncing the hosted templates is an
-  operator action (see `docs/dokploy.md` cutover step 4).
+  Auth callback link itself was correct for the beta release.
 
-## Remaining Operator-Gated Checks (NOT verified here)
+## Operator Checklist
 
-1. Supabase provider configuration read-back: open Auth URL Configuration and
-   confirm Site URL is `https://beta.flipper.mattiaswiberg.com` and the
-   redirect allowlist matches the canonical table above (no localhost or Vercel
-   entries), and that the SMTP provider is the one that delivered the two
-   lifecycle emails above. The functional behavior is proven by the lifecycle
-   evidence; only the settings read-back remains.
+1. In Supabase Auth URL Configuration, confirm the Site URL and callback
+   allowlist cover the canonical origin. Confirm that SMTP is configured.
 2. Session refresh past the access-token TTL: leave the verified account
    signed in and idle past the Supabase access-token TTL (default one hour),
    then reload a protected route. Expected: the session refreshes behind the
@@ -176,6 +157,5 @@ Credentials are held out of band and are never committed or documented.
 3. Email delivery: request a verification or recovery message and confirm it
    arrives in a controlled mailbox. The gate's `deployed.password-reset-email`
    stays optional because it needs a mailbox adapter.
-4. Email template asset sync (cosmetic): sync the repository `emails/*.html`
-   (beta-origin asset URLs) into the Supabase Auth email settings so template
-   branding links stop referencing the apex.
+4. Confirm the hosted email templates use the canonical asset and documentation
+   URLs from `emails/*.html`.

@@ -66,9 +66,8 @@ if (diagnostics.length > 0) {
 // while Flipper keeps serving public pages, Auth, and ingestion. The warning
 // names environment variables only and is safe to log and retain.
 //
-// The runtime entrypoint does not re-diagnose analytics: it cannot change a
-// tracker already baked into static pages, and the image carries the build
-// values in its own environment.
+// Checking runtime variables cannot change the prerendered pages, so the
+// analytics diagnostic is limited to the build environment.
 if (buildOnly) {
   const analyticsDiagnostic = umamiConfigDiagnostic(
     getUmamiConfig(process.env),
