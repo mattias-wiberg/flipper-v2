@@ -13,7 +13,7 @@ const { CANONICAL_SITE_URL } = siteUrlPolicy;
 // It defaults to the configured public origin (site-url.config.json) and can be
 // overridden when verifying a deployment that is intentionally built for a
 // different origin. DEPLOYMENT_BASE_URL stays a transport-only override (for
-// local container checks) and never changes the expected canonical content.
+// local server checks) and never changes the expected canonical content.
 const expectedSiteUrlValue =
   process.env.EXPECTED_SITE_URL?.trim() || CANONICAL_SITE_URL;
 const transportBaseUrlValue =

@@ -112,9 +112,9 @@ then redeploy (see Lifecycle).
    without a reverse-proxy password, and the stack already provides
    `TWO_FACTOR_ENCRYPTION_KEY`.
 4. Add a website for Flipper and note its website ID (Settings → Websites).
-5. Configure Flipper's two optional public build variables in Dokploy and
-   redeploy (both or neither; see the matrix in `docs/dokploy.md`). They are
-   read when the image is built, so changing them requires a rebuild:
+5. Configure Flipper's two optional public build variables in the
+   [Vercel project](vercel.md#environment) and redeploy. Set both or leave both
+   unset. Vercel reads them at build time:
    - `NEXT_PUBLIC_UMAMI_SCRIPT_URL=https://umami.mattiaswiberg.com/script.js`
    - `NEXT_PUBLIC_UMAMI_WEBSITE_ID=<website ID from step 4>`
 6. Verify: the home page HTML contains the tracker script with the privacy

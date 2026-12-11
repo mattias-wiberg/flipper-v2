@@ -2,24 +2,22 @@
 
 The release gate is the repeatable proof that a candidate release of Flipper is a
 **known-good release**: clean installation, typechecking, tests, production
-build, container startup, and the deployed HTTPS/Supabase/Umami workflows,
-exercised as a black box. It never mocks Dokploy, Supabase, or Umami internals,
-and it never changes the checked-in golden fixture. It does make transient writes
-to the production Supabase project and Umami database; see
-"What the gate writes".
+build, and deployed HTTPS, Supabase, and Umami workflows. The deployed phase
+exercises the running application and makes transient writes to the production
+Supabase project and Umami database. See [What the gate writes](#what-the-gate-writes).
 
 It complements two narrower checks:
 
 - `npm run verify:deployment` — the secret-free public boundary check (health,
   public pages, canonical metadata). The gate reuses the same assertions.
-- The manual operator checklist in [`docs/dokploy.md`](dokploy.md) — DNS/TLS,
+- The manual operator checklist in [Operations](operations.md) covers DNS and TLS,
   provider configuration read-back, email delivery, dashboard access, rollback.
 
 ## When to run it
 
-Run it after Dokploy reports the candidate release running and before that
-release is marked known-good. Keep the previous release available until the
-verdict is ACCEPTED (see Rollback in `docs/dokploy.md`).
+Run the local phase before deploying. Run the deployed phase after the candidate
+serves the canonical domain on Vercel. Keep the previous known-good deployment
+available for rollback until the deployed phase reports `ACCEPTED`.
 
 ```sh
 npm ci
@@ -27,17 +25,15 @@ npx playwright install chromium   # once per machine; needed for Auth and analyt
 npm run gate:release              # deployed checks
 ```
 
-Full evidence, including a clean install and the production image starting
-locally, is one command on a disposable checkout:
+Include a clean install when running the gate from a disposable checkout:
 
 ```sh
-RELEASE_GATE_LOCAL=1 RELEASE_GATE_INSTALL=1 RELEASE_GATE_CONTAINER=1 \
-  npm run gate:release
+RELEASE_GATE_LOCAL=1 RELEASE_GATE_INSTALL=1 npm run gate:release
 ```
 
 `RELEASE_GATE_INSTALL=1` runs `npm ci`, which replaces `node_modules`; use a
 disposable checkout (a release worktree) rather than a working tree you are
-editing. `RELEASE_GATE_CONTAINER=1` requires Docker and adds a full image build.
+editing.
 
 Phase selection:
 
@@ -84,14 +80,13 @@ documented.
 
 | Variable                                                            | Needed for                                              | Notes                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RELEASE_BASE_URL`                                                  | all deployed checks                                     | Origin under test, e.g. `https://beta.flipper.mattiaswiberg.com`. Unset means no deployed check runs (dry run). `https` is required; `http` is only accepted for `localhost`/`127.0.0.1`. The expected configured public origin always comes from `site-url.config.json`, so a deployment built for another origin is rejected. |
+| `RELEASE_BASE_URL`                                                  | all deployed checks                                     | Origin under test, e.g. `https://flipper.mattiaswiberg.com`. Unset means no deployed check runs (dry run). `https` is required; `http` is only accepted for `localhost`/`127.0.0.1`. The expected configured public origin always comes from `site-url.config.json`, so a deployment built for another origin is rejected. |
 | `SMOKE_EMAIL`, `SMOKE_PASSWORD`                                     | Auth lifecycle                                          | Controlled, verified account. Both or neither; partial values skip Auth by name.                                                                                                                                                                                                                                                |
 | `SMOKE_INGESTION_TOKEN`                                             | ingestion probes, golden replay                         | Dedicated validation token (v4 UUID) whose orders the gate may delete; see "What the gate writes".                                                                                                                                                                                                                              |
 | `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`             | persisted-order proof, golden replay, data independence | The existing production project. Reads plus the transient token-scoped writes described under "What the gate writes".                                                                                                                                                                                                           |
 | `UMAMI_URL`, `UMAMI_USERNAME`, `UMAMI_PASSWORD`, `UMAMI_WEBSITE_ID` | Umami surface, page view, recorded privacy              | Operator account and the Flipper website identifier.                                                                                                                                                                                                                                                                            |
 | `RELEASE_GATE_LOCAL`                                                | `local` phase                                           | Selects the local phase in addition to deployed checks; combine with `RELEASE_BASE_URL`, or use `npm run gate:release -- local` for local evidence alone.                                                                                                                                                                       |
 | `RELEASE_GATE_INSTALL`                                              | `local.install`                                         | Runs `npm ci`.                                                                                                                                                                                                                                                                                                                  |
-| `RELEASE_GATE_CONTAINER`                                            | `local.container`                                       | Enables the Docker build/run check.                                                                                                                                                                                                                                                                                             |
 | `RELEASE_GATE_REPORT`                                               | evidence path                                           | Default `release-gate-report.json` in the current directory.                                                                                                                                                                                                                                                                    |
 
 Example (PowerShell and POSIX shells both accept environment variables set in
@@ -99,7 +94,7 @@ your own shell profile, a protected CI secret store, or an ignored `.env` file
 that you source yourself):
 
 ```sh
-export RELEASE_BASE_URL=https://beta.flipper.mattiaswiberg.com
+export RELEASE_BASE_URL=https://flipper.mattiaswiberg.com
 export SMOKE_EMAIL=... SMOKE_PASSWORD=...
 export SMOKE_INGESTION_TOKEN=...
 export NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
@@ -138,14 +133,11 @@ guarantee.
 | `local.typecheck` | yes                             | `tsc --noEmit` passes.                                                                                                                                                                                                                               |
 | `local.tests`     | yes                             | Jest passes; results are compared with `scripts/release-gate/jest-baseline.json`.                                                                                                                                                                    |
 | `local.build`     | yes                             | `next build` succeeds with `NEXT_PUBLIC_SITE_URL` set to the configured origin.                                                                                                                                                                      |
-| `local.container` | with `RELEASE_GATE_CONTAINER=1` | The committed Dockerfile builds, the container starts as the non-root runtime, and it serves the exact health contract. The image is built with placeholder public Supabase values because the build only needs their presence; no secret is passed. |
 
 The build runs with placeholder `NEXT_PUBLIC_SUPABASE_URL` /
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` values when they are absent, because the shared
-layout creates a browser client while prerendering. The container check passes
-the same placeholders as runtime variables (the placement Dokploy uses) and
-asserts the runtime user is not root; no real secret is needed for either step.
-The deployed checks, not the build, prove the real project.
+layout creates a browser client while prerendering. The deployed checks exercise
+the real Supabase project.
 
 #### Baseline failures
 
@@ -170,7 +162,7 @@ assertions come from `scripts/deployment-boundary.js`, the same module behind
 | `deployed.protected-access`                                                                            | yes         | Unauthenticated `/authenticated/deals` redirects to `/log-in` on the configured origin, even with injected `X-Forwarded-Host`/`X-Forwarded-Proto`.                                                                                                                                                                    |
 | `deployed.callback-origin`                                                                             | yes         | `/auth/callback` with a missing code, hostile `redirect_to` (absolute, protocol-relative), and spoofed forwarded headers never leaves the configured origin.                                                                                                                                                          |
 | `deployed.stateless-boundary`                                                                          | yes         | The development recorder returns `404` in production: the running service does not need local application files.                                                                                                                                                                                                      |
-| `deployed.data-independence`                                                                           | yes         | The existing Supabase `orders` table is readable directly, independent of the container filesystem.                                                                                                                                                                                                                   |
+| `deployed.data-independence`                                                                           | yes         | The existing Supabase `orders` table is readable directly.                                                                                                                                                                                                                   |
 | `deployed.auth-lifecycle`                                                                              | yes         | Real browser: sign-in with the controlled account reaches `/authenticated/deals`; an expired access token is refreshed by the deployed session proxy while the protected page still renders; sign-out clears the session and returns to `/log-in`; the forgot-password form accepts the reset request.                |
 | `deployed.auth-signin`, `deployed.session-refresh`, `deployed.auth-signout`, `deployed.password-reset` | sub-results | Recorded individually so a failure names the step.                                                                                                                                                                                                                                                                    |
 | `deployed.password-reset-email`                                                                        | optional    | Email delivery stays operator-gated: without a mailbox adapter the gate skips it and says so instead of claiming it.                                                                                                                                                                                                  |
@@ -202,24 +194,6 @@ production project, not a read-only observation (see "What the gate writes").
 The replay takes several minutes (5,131 batches) and the export comparison must
 finish inside that window.
 
-### Restart and replacement
-
-A deployed run is executed against a freshly deployed container, so a passing
-deployed run is the replacement evidence: the new container serves health,
-public pages, Auth, and ingestion, and reads the existing Supabase data. The
-gate additionally proves the two properties that make a restart safe:
-
-1. all market-order data the application reads lives in Supabase and is readable
-   without the container (`deployed.data-independence`), and
-2. the production service does not depend on local application files
-   (`deployed.stateless-boundary`), and a telemetry outage does not make the
-   process unhealthy (`deployed.telemetry-outage`).
-
-The restart itself remains an operator action in Dokploy. Perform it, then re-run
-the deployed phase against the same origin; the gate records the new candidate
-commit and the results, and the Supabase rows must still be reachable. Rollback
-stays an explicit operator action (`docs/dokploy.md`).
-
 ### After a rollback or a restore
 
 A rollback, a Flipper redeploy after recovery, or an Umami restore is complete
@@ -232,12 +206,6 @@ Restore Rehearsal). The gate never deploys, rolls back, restarts, or changes
 provider configuration; the only production changes it makes are the transient
 token-scoped Supabase writes and Umami page views described under "What the gate
 writes".
-
-One exception: during the migration phase a DNS fallback to the pre-Dokploy
-Vercel apex serves a release built for another origin, so the gate's
-canonical-origin assertions reject it by design. Record that exception and the
-retained known-good evidence, then rerun the gate once the restored Dokploy
-release serves the configured origin.
 
 ## Reading the evidence
 
@@ -274,8 +242,8 @@ target was configured, so nothing was contacted — it is a dry run.
 - **Email delivery** (verification and reset messages, and the callback origin
   inside them) needs a controlled mailbox and stays operator-gated.
 - **DNS/TLS, Supabase Auth settings read-back, Umami 2FA/dashboard access,
-  backup/restore rehearsal, Dokploy deployment history and rollback** remain
-  operator checks in [`docs/operations.md`](operations.md), `docs/dokploy.md`,
+  backup and restore rehearsal, Vercel deployment history and rollback** remain
+  operator checks in [`docs/operations.md`](operations.md), `docs/vercel.md`,
   `docs/auth.md`, and `docs/umami.md`.
 - The gate does not deploy, roll back, restart, or change provider
   configuration. It does write transiently to the production Supabase project

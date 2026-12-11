@@ -1,6 +1,6 @@
 # Flipper Operations Context
 
-This context defines the language for operating Flipper's production web service and its supporting observability services. The existing Supabase project remains an external authoritative dependency for this rollout.
+This context defines the language for operating Flipper on Vercel and its supporting observability services. The managed Supabase project remains an external authoritative dependency.
 
 ## Language
 
@@ -8,7 +8,7 @@ This context defines the language for operating Flipper's production web service
 The web service for Albion Online market-order ingestion and authenticated deal discovery.
 
 **Web-and-observability plane**:
-The operator-managed production services that run Flipper and collect product analytics and operational telemetry. It excludes the external Supabase project.
+The production services that run Flipper on Vercel and collect product analytics and operational telemetry. It excludes the external Supabase project.
 _Avoid_: self-hosted Flipper, when referring to the plane rather than the web service alone
 
 **Release**:

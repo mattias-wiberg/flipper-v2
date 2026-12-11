@@ -80,7 +80,7 @@ function printHelp() {
 
 Phases (a bare word, or --phase <name> when the script is run directly):
   deployed   Black-box checks against RELEASE_BASE_URL (default when unset: skipped)
-  local      npm ci, tsc, Jest, production build, and container startup
+  local      npm ci, tsc, Jest, and production build
   all        Both phases
 
 Environment:
@@ -96,7 +96,6 @@ Environment:
   UMAMI_WEBSITE_ID          Flipper website identifier in Umami
   RELEASE_GATE_LOCAL=1      Select the local phase by default
   RELEASE_GATE_INSTALL=1    Record a clean npm ci (rewrites node_modules)
-  RELEASE_GATE_CONTAINER=1  Record container startup and health (requires Docker)
   RELEASE_GATE_REPORT       Evidence path (default release-gate-report.json)
 
 Secrets are read from the environment only and are never printed or written.
