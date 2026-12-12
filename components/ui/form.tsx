@@ -104,7 +104,7 @@ FormLabel.displayName = "FormLabel"
 const FormControl = React.forwardRef<
   HTMLElement,
   React.HTMLAttributes<HTMLElement> & { children: React.ReactElement }
->(({ children, ...props }, _ref) => {
+>(({ children, ...props }) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
 
   return React.cloneElement(

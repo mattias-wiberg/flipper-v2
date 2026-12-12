@@ -113,13 +113,13 @@ export const TokenTutorial = ({ token }: { token: string }) => {
       <TutorialItem
         title="Windows"
         listItems={[
-          <>
+          <React.Fragment key="open-terminal">
             Open Windows PowerShell. Keybinding
             <code className="ml-1 rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
               Win + x A
             </code>
-          </>,
-          <div className="flex flex-col items-start gap-1">
+          </React.Fragment>,
+          <div key="copy-command" className="flex flex-col items-start gap-1">
             Copy and paste the following command into the terminal:
             <CopyCommand
               command={windowsCommand}
@@ -136,13 +136,13 @@ export const TokenTutorial = ({ token }: { token: string }) => {
       <TutorialItem
         title="Mac OS"
         listItems={[
-          <>
+          <React.Fragment key="open-terminal">
             Open the terminal. Keybinding{" "}
             <code className="rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
               Cmd + Space
             </code>
-          </>,
-          <div className="flex flex-col items-start gap-1">
+          </React.Fragment>,
+          <div key="copy-command" className="flex flex-col items-start gap-1">
             Copy and paste the following command into the terminal:
             <CopyCommand
               command={macCommand}
@@ -159,13 +159,13 @@ export const TokenTutorial = ({ token }: { token: string }) => {
       <TutorialItem
         title="Linux"
         listItems={[
-          <>
+          <React.Fragment key="open-terminal">
             Open the terminal. Keybinding{" "}
             <code className="rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm">
               Ctrl + Alt + T
             </code>
-          </>,
-          <div className="flex flex-col items-start gap-1">
+          </React.Fragment>,
+          <div key="copy-command" className="flex flex-col items-start gap-1">
             Copy and paste the following command into the terminal:
             <CopyCommand
               command={linuxCommand}

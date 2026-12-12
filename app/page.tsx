@@ -195,7 +195,7 @@ export default function LandingPage() {
                 </TableHeader>
                 <TableBody>
                   <TableRow>
-                    <TableCell>8.2 Elder's Halberd</TableCell>
+                    <TableCell>8.2 Elder&apos;s Halberd</TableCell>
                     <TableCell>1,200,000</TableCell>
                     <TableCell>1,826,296</TableCell>
                     <TableCell>

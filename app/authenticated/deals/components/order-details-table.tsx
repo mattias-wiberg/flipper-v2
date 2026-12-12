@@ -16,7 +16,8 @@ import { Button } from "@/components/ui/button";
 import { getEnchantmentName, getQualityName } from "@/lib/items";
 import { formatNumber, formatTimeDelta } from "@/lib/locale";
 import { HelpCircle } from "lucide-react";
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import { Deal } from "../data/schema";
 
 interface DealOrderTableProps {
@@ -24,15 +25,21 @@ interface DealOrderTableProps {
 }
 
 export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
+  const [now, setNow] = useState(() => Date.now());
   const [previewImg, setPreviewImg] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({
     x: 0,
     y: 0,
   });
 
-  // Handler for mouse move to update preview position
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent) => {
     setMousePos({ x: e.clientX, y: e.clientY });
+    setNow(Date.now());
   };
 
   // Render the preview image near the mouse
@@ -48,7 +55,13 @@ export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
           zIndex: 1000,
         }}
       >
-        <img width={128} height={128} src={previewImg} alt="Preview" />
+        <Image
+          width={128}
+          height={128}
+          src={previewImg}
+          alt="Preview"
+          unoptimized
+        />
       </div>
     );
   };
@@ -96,19 +109,24 @@ export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
               <TableCell className="text-muted-foreground font-medium">
                 <div
                   className="flex w-fit items-center gap-2"
-                  onMouseEnter={() =>
+                  onMouseEnter={(event) => {
+                    handleMouseMove(event);
                     setPreviewImg(
                       `https://render.albiononline.com/v1/item/${order.itemTypeId}.png`,
-                    )
-                  }
-                  onMouseLeave={() => setPreviewImg(null)}
+                    );
+                  }}
+                  onMouseLeave={() => {
+                    setPreviewImg(null);
+                    setNow(Date.now());
+                  }}
                   onMouseMove={handleMouseMove}
                 >
-                  <img
+                  <Image
                     width={24}
                     height={24}
                     src={`https://render.albiononline.com/v1/item/${order.itemTypeId}.png`}
                     alt={order.itemTypeId}
+                    unoptimized
                   />
                   {text}
                 </div>
@@ -127,7 +145,7 @@ export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
               </TableCell>
               <TableCell>{formatNumber(order.price)}</TableCell>
               <TableCell>
-                {formatTimeDelta(Date.now() - order.createdAt.getTime())}
+                {formatTimeDelta(now - order.createdAt.getTime(), now)}
               </TableCell>
             </TableRow>
           ))}
