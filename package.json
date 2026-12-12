@@ -21,7 +21,8 @@
     "debug:items-formatter": "node --inspect-brk utils/itemsFormatter.js",
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "verify:env": "node scripts/validate-production-env.mjs",
-    "gate:release": "node scripts/release-gate/index.mjs"
+    "gate:release": "node scripts/release-gate/index.mjs",
+    "test:smoke": "playwright test"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",

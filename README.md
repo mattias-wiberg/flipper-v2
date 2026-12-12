@@ -34,6 +34,22 @@ use TypeScript 6's JavaScript API, while the TypeScript check generates Next.js
 route types and runs the TypeScript 7 compiler. Jest runs the full suite.
 These checks need no Supabase instance or production credentials.
 
+### Browser smoke tests
+
+Run the same Chromium suite used by the **Chromium Smoke** PR check.
+
+```sh
+npm ci
+npx playwright install --only-shell chromium
+npm run test:smoke
+```
+
+The suite builds into `.next-smoke/` and serves the app on `127.0.0.1:3100`
+with test-only Supabase values and analytics disabled. It checks the landing page,
+sign-in form, and signed-out redirect from `/authenticated/deals` without
+contacting the live deployment. Failed tests retain a Playwright trace under
+`test-results/`, which GitHub Actions uploads as `chromium-smoke-traces`.
+
 ## Deployment
 
 Use the existing `flipper-v2` Vercel project. See the
