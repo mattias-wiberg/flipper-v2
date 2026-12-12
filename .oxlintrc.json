@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "nextjs", "react"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "nextjs/no-img-element": "error",
+    "react/jsx-key": "error",
+    "react/no-unescaped-entities": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "ignorePatterns": [".next/", ".vercel/", "build/", "coverage/", "out/", "next-env.d.ts"]
+}

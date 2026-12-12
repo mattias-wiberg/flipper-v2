@@ -29,9 +29,9 @@ npm run typecheck
 npm test
 ```
 
-The TypeScript check generates Next.js route types before type-checking. Jest
-runs the full suite. These checks need no Supabase instance or production
-credentials.
+Lint uses Oxlint's Next.js, React, and TypeScript rules. The TypeScript check
+generates Next.js route types before type-checking, and Jest runs the full suite.
+These checks need no Supabase instance or production credentials.
 
 ## Deployment
 

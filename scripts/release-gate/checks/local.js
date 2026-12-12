@@ -51,7 +51,7 @@ const typecheck = {
   core: true,
   async run() {
     const result = await runNodeScript(
-      ["typescript-native", "bin", "tsc"],
+      ["typescript", "bin", "tsc"],
       ["--noEmit"],
     );
     if (result.code !== 0) {

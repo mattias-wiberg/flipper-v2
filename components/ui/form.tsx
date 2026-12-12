@@ -101,10 +101,10 @@ const FormLabel = React.forwardRef<
 })
 FormLabel.displayName = "FormLabel"
 
-const FormControl = React.forwardRef<
-  HTMLElement,
-  React.HTMLAttributes<HTMLElement> & { children: React.ReactElement }
->(({ children, ...props }) => {
+function FormControl({
+  children,
+  ...props
+}: React.HTMLAttributes<HTMLElement> & { children: React.ReactElement }) {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField()
 
   return React.cloneElement(
@@ -118,8 +118,7 @@ const FormControl = React.forwardRef<
       "aria-invalid": !!error,
     } as Partial<React.ComponentPropsWithoutRef<"input">>
   )
-})
-FormControl.displayName = "FormControl"
+}
 
 const FormDescription = React.forwardRef<
   HTMLParagraphElement,

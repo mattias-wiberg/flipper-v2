@@ -4,8 +4,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint . --max-warnings 0",
-    "typecheck": "next typegen && node node_modules/typescript-native/bin/tsc --noEmit",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "next typegen && tsc --noEmit",
     "test": "jest --ci",
     "local": "husky install && npm run db:start && npm run db:generate:types:local",
     "db:start": "supabase db start",
@@ -58,16 +58,14 @@
     "@types/node": "^26.6.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "eslint": "^10.0.0",
-    "eslint-config-next": "16.4.6",
     "husky": "^9.1.7",
     "jest": "^30.5.2",
+    "oxlint": "^1.97.0",
     "playwright": "^1.64.1",
     "postcss": "^8.5.28",
     "shadcn": "^4.21.0",
     "supabase": "2.117.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript-native": "npm:typescript@7.0.2"
+    "typescript": "^7.0.2"
   }
 }
