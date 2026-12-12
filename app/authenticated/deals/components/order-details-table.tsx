@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { getEnchantmentName, getQualityName } from "@/lib/items";
 import { formatNumber, formatTimeDelta } from "@/lib/locale";
 import { HelpCircle } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 import { Deal } from "../data/schema";
 
@@ -24,6 +25,7 @@ interface DealOrderTableProps {
 }
 
 export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
+  const [expandedAt] = useState(() => Date.now());
   const [previewImg, setPreviewImg] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState<{ x: number; y: number }>({
     x: 0,
@@ -48,7 +50,13 @@ export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
           zIndex: 1000,
         }}
       >
-        <img width={128} height={128} src={previewImg} alt="Preview" />
+        <Image
+          width={128}
+          height={128}
+          src={previewImg}
+          alt="Preview"
+          unoptimized
+        />
       </div>
     );
   };
@@ -104,11 +112,12 @@ export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
                   onMouseLeave={() => setPreviewImg(null)}
                   onMouseMove={handleMouseMove}
                 >
-                  <img
+                  <Image
                     width={24}
                     height={24}
                     src={`https://render.albiononline.com/v1/item/${order.itemTypeId}.png`}
                     alt={order.itemTypeId}
+                    unoptimized
                   />
                   {text}
                 </div>
@@ -127,7 +136,7 @@ export const DealOrderTable = ({ deal }: DealOrderTableProps) => {
               </TableCell>
               <TableCell>{formatNumber(order.price)}</TableCell>
               <TableCell>
-                {formatTimeDelta(Date.now() - order.createdAt.getTime())}
+                {formatTimeDelta(expandedAt - order.createdAt.getTime())}
               </TableCell>
             </TableRow>
           ))}

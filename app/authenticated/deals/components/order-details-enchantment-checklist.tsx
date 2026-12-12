@@ -3,7 +3,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Deal } from "../data/schema";
 
 interface OrderDetailsEnchantmentChecklistProps {
@@ -13,21 +13,27 @@ interface OrderDetailsEnchantmentChecklistProps {
 export const OrderDetailsEnchantmentChecklist = ({
   deal,
 }: OrderDetailsEnchantmentChecklistProps) => {
-  // Section labels for the three types
-  const SECTION_LABELS = ["Runes", "Souls", "Relics"];
   const shoppingList = deal.enchantmentUpgradeShoppingList || [];
-  // Flatten for checked state: [ [a, b], [c] ] => [a, b, c]
-  const flatList = shoppingList.flat();
-  const [checked, setChecked] = useState<boolean[]>(
-    Array(flatList.length).fill(false),
-  );
-  const checklistKey = flatList
+  const checklistKey = shoppingList
+    .flat()
     .map((entry) => `${entry.amount}:${entry.price}`)
     .join("|");
 
-  useEffect(() => {
-    setChecked(Array(flatList.length).fill(false));
-  }, [checklistKey, flatList.length]);
+  return <EnchantmentChecklist key={checklistKey} shoppingList={shoppingList} />;
+};
+
+function EnchantmentChecklist({
+  shoppingList,
+}: {
+  shoppingList: NonNullable<Deal["enchantmentUpgradeShoppingList"]>;
+}) {
+  // Section labels for the three types
+  const SECTION_LABELS = ["Runes", "Souls", "Relics"];
+  // Flatten for checked state: [ [a, b], [c] ] => [a, b, c]
+  const flatList = shoppingList.flat();
+  const [checked, setChecked] = useState<boolean[]>(() =>
+    Array(flatList.length).fill(false),
+  );
 
   // Map from section/row to flat index
   const getFlatIndex = (sectionIdx: number, rowIdx: number) => {
@@ -47,12 +53,11 @@ export const OrderDetailsEnchantmentChecklist = ({
   };
 
   // Calculate total amount and total cost
-  const allEntries = shoppingList.flat();
-  const totalAmount = allEntries.reduce(
+  const totalAmount = flatList.reduce(
     (sum, entry) => sum + (entry?.amount || 0),
     0,
   );
-  const totalCost = allEntries.reduce(
+  const totalCost = flatList.reduce(
     (sum, entry) => sum + (entry?.amount || 0) * (entry?.price || 0),
     0,
   );
@@ -121,7 +126,7 @@ export const OrderDetailsEnchantmentChecklist = ({
             </div>
           ) : null,
         )}
-        {allEntries.length > 0 && (
+        {flatList.length > 0 && (
           <>
             <Separator className="my-1" />
             <div className="flex items-center justify-between gap-2">
@@ -142,4 +147,4 @@ export const OrderDetailsEnchantmentChecklist = ({
       </div>
     </section>
   );
-};
+}

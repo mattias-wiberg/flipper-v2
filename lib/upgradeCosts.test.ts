@@ -101,7 +101,8 @@ describe("expectedEnchantmentUpgradeCost", () => {
       expectedEnchantmentUpgradeCost(
         0,
         1,
-        "unknown-category" as any,
+        // @ts-expect-error Test the runtime guard for an invalid category.
+        "unknown-category",
         basicUpgradeItems,
       ),
     ).toThrow();

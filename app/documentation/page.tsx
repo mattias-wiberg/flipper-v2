@@ -33,8 +33,8 @@ const steps = [
         pasting
         <span className="block my-2">
           <code className="text-primary bg-muted px-2 py-1 rounded">
-            "C:\Program Files\Albion Data Client\albiondata-client.exe" -i
-            "nats://albionflipper.com:4222"
+            &quot;C:\Program Files\Albion Data Client\albiondata-client.exe&quot; -i
+            &quot;nats://albionflipper.com:4222&quot;
           </code>
         </span>
         and that it is running in the background.
