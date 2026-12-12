@@ -187,6 +187,53 @@ describe("password recovery redirect_to handling at the configured public origin
 });
 
 describe("origin selection behind the proxy", () => {
+  const previewEnvironment = {
+    NODE_ENV: "production",
+    NEXT_PUBLIC_SITE_URL: CANONICAL_SITE_URL,
+    VERCEL_ENV: "preview",
+    VERCEL_TARGET_ENV: "preview",
+    VERCEL_URL: "flipper-exact-deployment.vercel.app",
+    FLIPPER_PREVIEW_AUTH: "1",
+  };
+
+  it("uses the opted-in Preview deployment regardless of request headers", () => {
+    const headers = new Headers({
+      origin: "https://different-preview.vercel.app",
+      "x-forwarded-host": "different-preview.vercel.app",
+    });
+    expect(getRequestOrigin(headers, previewEnvironment)).toBe(
+      "https://flipper-exact-deployment.vercel.app",
+    );
+  });
+
+  it.each([
+    { FLIPPER_PREVIEW_AUTH: undefined },
+    { VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production" },
+    { VERCEL_TARGET_ENV: "staging" },
+  ])(
+    "keeps the canonical origin outside an opted-in Preview (%j)",
+    (overrides) => {
+      expect(
+        getRequestOrigin(new Headers(), {
+          ...previewEnvironment,
+          ...overrides,
+        }),
+      ).toBe(CANONICAL_SITE_URL);
+    },
+  );
+
+  it.each([
+    undefined,
+    "https://flipper.vercel.app",
+    "flipper.vercel.app:443",
+    "flipper.vercel.app.example.com",
+    "flipper.vercel.app/path",
+  ])("rejects an invalid Preview deployment hostname (%s)", (VERCEL_URL) => {
+    expect(() =>
+      getRequestOrigin(new Headers(), { ...previewEnvironment, VERCEL_URL }),
+    ).toThrow("Invalid Vercel deployment hostname for Preview Auth");
+  });
+
   it("returns the configured public origin in production regardless of forwarded headers", () => {
     expect(
       getRequestOrigin(

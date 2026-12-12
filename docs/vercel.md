@@ -15,9 +15,10 @@ on Node.js 22.x. The production branch is `main`.
 | `NEXT_PUBLIC_UMAMI_SCRIPT_URL`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Optional analytics configuration. Set both or leave both unset.      |
 
 Set these in the Vercel project before building. Preview builds also require
-the canonical `NEXT_PUBLIC_SITE_URL`. Auth links and redirects use that
-origin, so a preview deployment URL is suitable for public smoke checks.
-Use the canonical domain to verify the complete Auth flow.
+the canonical `NEXT_PUBLIC_SITE_URL`. For an approved Auth check, opt in a
+selected Preview branch with `FLIPPER_PREVIEW_AUTH=1` and use the exact generated
+deployment URL. [Preview Auth setup](auth.md#preview-auth-check) covers
+deployment approval, the Supabase callback, and cleanup.
 
 With the deployment variables exported locally, run
 `npm run verify:env -- --build` to check the build inputs. Omit `-- --build`

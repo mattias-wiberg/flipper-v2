@@ -52,7 +52,24 @@ export function getRequestOrigin(
   environment: SiteUrlEnvironment = process.env,
 ) {
   if (environment.NODE_ENV === "production") {
-    return getSiteUrl(environment, "production");
+    const canonicalOrigin = getSiteUrl(environment, "production");
+    if (
+      environment.VERCEL_ENV === "preview" &&
+      environment.VERCEL_TARGET_ENV === "preview" &&
+      environment.FLIPPER_PREVIEW_AUTH === "1"
+    ) {
+      const deploymentHost = environment.VERCEL_URL;
+      if (
+        !deploymentHost ||
+        !/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.vercel\.app$/.test(
+          deploymentHost,
+        )
+      ) {
+        throw new Error("Invalid Vercel deployment hostname for Preview Auth");
+      }
+      return `https://${deploymentHost}`;
+    }
+    return canonicalOrigin;
   }
 
   const origin = normalizeOrigin(requestHeaders.get("origin"));

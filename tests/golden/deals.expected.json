@@ -1,0 +1,39 @@
+{
+  "buyOrderCount": 15151,
+  "sellOrderCount": 204973,
+  "potentialDealsCount": 48767,
+  "dealsCount": 1830,
+  "sha256": "5f978189dc16c432fe3aa6d736908cba286ecb3ff34b0aba2ef9438dadd787b9",
+  "firstDeal": {
+    "orders": {
+      "sellOrder": {
+        "id": 15374812743,
+        "item_type_id": "T8_ARMOR_CLOTH_ROYAL@4",
+        "item_group_type_id": "T8_ARMOR_CLOTH_ROYAL",
+        "location_id": 4301,
+        "quality_level": 4,
+        "enchantment_level": 4,
+        "unit_price_silver": 27500000,
+        "amount": 0,
+        "created_at": "2000-01-01T00:00:00.000Z",
+        "tier": 8
+      },
+      "buyOrder": {
+        "id": 22186399639,
+        "item_type_id": "T8_ARMOR_CLOTH_ROYAL@4",
+        "item_group_type_id": "T8_ARMOR_CLOTH_ROYAL",
+        "location_id": 3003,
+        "quality_level": 1,
+        "enchantment_level": 4,
+        "unit_price_silver": 29394664,
+        "amount": 0,
+        "created_at": "2000-01-01T00:00:00.000Z"
+      },
+      "profit": 718877.44,
+      "percentualProfit": 2.6140997818181817,
+      "qualityUpgrade": false,
+      "enchantmentUpgrade": false
+    },
+    "amount": 1
+  }
+}

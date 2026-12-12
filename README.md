@@ -54,6 +54,22 @@ The runner removes its Supabase stack and data when the suite exits. Failed
 browser tests retain a trace under `test-results/`, which GitHub Actions uploads
 as `chromium-smoke-traces`.
 
+### Golden ingestion and deal calculation
+
+With Docker running, fetch the two Git LFS fixtures and run the golden check.
+It uses the same disposable Supabase runner as the browser smoke suite and
+serves the app on port 3120. Chromium is unnecessary for this check.
+
+```sh
+git lfs pull --include="mocker/data/marketorders.*"
+npm run test:golden
+```
+
+The **Golden Ingestion and Deals** PR check runs independently of Chromium.
+It reports HTTP replay, persisted-order comparison, and deal calculation as
+separate steps. See the [golden replay documentation](mocker/README.md#golden-replay)
+for the expected results.
+
 ## Deployment
 
 Use the existing `flipper-v2` Vercel project. See the

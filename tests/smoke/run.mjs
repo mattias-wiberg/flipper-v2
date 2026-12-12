@@ -18,6 +18,8 @@ const playwright = join(
 const workdir = await mkdtemp(join(tmpdir(), "flipper-smoke-"));
 const projectId = basename(workdir).toLowerCase();
 const configDir = join(workdir, "supabase");
+const args = process.argv.slice(2);
+const golden = args[0] === "--golden";
 
 function supabaseCommand(args, stdio = "inherit") {
   return execFileSync(
@@ -75,15 +77,27 @@ try {
     );
   }
 
-  await seedDeal(apiUrl, serviceRoleKey);
+  if (!golden) await seedDeal(apiUrl, serviceRoleKey);
   const result = spawnSync(
     process.execPath,
-    [playwright, "test", ...process.argv.slice(2)],
+    [
+      playwright,
+      "test",
+      ...(golden
+        ? ["--config", "playwright.golden.config.ts", ...args.slice(1)]
+        : args),
+    ],
     {
       env: {
         ...process.env,
         FLIPPER_SMOKE_SUPABASE_URL: apiUrl,
         FLIPPER_SMOKE_SUPABASE_ANON_KEY: anonKey,
+        ...(golden && {
+          FLIPPER_GOLDEN_WORKDIR: workdir,
+          NEXT_PUBLIC_SUPABASE_URL: apiUrl,
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: anonKey,
+          SUPABASE_SERVICE_ROLE_KEY: serviceRoleKey,
+        }),
       },
       stdio: "inherit",
     },

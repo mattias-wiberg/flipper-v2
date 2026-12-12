@@ -8,7 +8,7 @@ See [Operations](operations.md) for the release and recovery checklist.
 Set `NEXT_PUBLIC_SITE_URL` to `https://flipper.mattiaswiberg.com`, the canonical
 origin defined in `site-url.config.json`.
 
-All Auth origin behavior uses the configured origin:
+Production Auth uses the configured origin:
 
 - User-facing Auth links and canonical metadata resolve on the configured
   origin. Production never derives its origin from `Host`,
@@ -59,6 +59,54 @@ or the equivalent Management API call). The expected state:
 The allowlist covers verification at `/auth/callback` and recovery at
 `/auth/callback?redirect_to=...`. Removal of the legacy beta allowlist entries
 is tracked in [issue #97](https://github.com/mattias-wiberg/flipper-v2/issues/97).
+
+## Preview Auth check
+
+The **Preview Auth** workflow runs from protected `main` and opens a reviewed
+Vercel Preview in Chromium. A maintainer dispatches it with the PR number, full
+head SHA, and deployment ID. The environment reviewer checks those inputs
+against the reviewed PR and the Vercel deployment. A new commit or deployment
+needs fresh approval. The workflow rechecks the approved tuple before signup.
+
+1. Configure the GitHub environment `preview-auth` to allow only `main`.
+   Require a maintainer reviewer and disable administrator bypass. Use the same
+   branch restriction on `preview-auth-cleanup` and let
+   the scheduled job run without manual review.
+2. Verify that PR Preview builds lack the production ingestion service-role
+   key. For the approved branch, set `FLIPPER_PREVIEW_AUTH=1` in Vercel Preview
+   and expose Vercel's system variables. Use the generated deployment URL from
+   that build.
+3. Add that exact HTTPS `/auth/callback` URL to the Flipper project's Supabase
+   redirect allowlist and set `PREVIEW_AUTH_APPROVED_CALLBACK` to the same URL
+   in the `preview-auth` environment. Remove the entry when the deployment is
+   retired. The Supabase Site URL stays canonical.
+4. Configure the verified receiving subdomain as `PREVIEW_AUTH_EMAIL_DOMAIN`
+   and the exact Resend sender value as `PREVIEW_AUTH_EMAIL_FROM`. Set
+   `VERCEL_TEAM_ID` and `VERCEL_PROJECT_ID` as environment variables. Store the
+   deployment lookup credential as `VERCEL_TOKEN` and the Receiving API key
+   as `PREVIEW_AUTH_RESEND_KEY`. A protected Preview can use a runner-held
+   `PREVIEW_AUTH_VERCEL_BYPASS` value if the project keeps its automation
+   bypass secrets outside untrusted builds. Vercel can inject one of these
+   secrets as a system environment variable. Verify the project's behavior
+   before enabling this option.
+5. In both environments configure the same receiving domain and the same
+   `PREVIEW_AUTH_SIGNING_KEY` secret (32 random bytes encoded as lowercase hex).
+   Store the Flipper project's server-only Auth Admin credential as
+   `PREVIEW_AUTH_SUPABASE_KEY`. Approval and cleanup happen in trusted jobs on
+   `main`, and the keys stay out of Vercel Preview. Keep the signing key
+   available until all addresses it signed have been cleaned up.
+
+Each approved run submits one signup with a fresh address. Check the shared
+email allowance before dispatching or retrying. The workflow polls only for that
+recipient and records neither email bodies nor browser diagnostics.
+
+The run tries to delete its account after closing Chromium. Hourly cleanup
+verifies the address signature and creation window, waits for the one-hour
+expiry, and looks up the current account ID at deletion time. To verify
+interruption recovery with owner authorization, interrupt a controlled run once
+signup creates the test account and verify that the scheduled job removes it
+after expiry. Use the job's deletion count and an exact-address lookup to
+record the outcome without logging the address, account ID, or session.
 
 ## Historical Beta Verification (2026-10-08)
 
