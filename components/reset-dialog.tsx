@@ -12,7 +12,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import * as React from "react";
-import { useEffect } from "react";
 
 interface ResetDialogProps {
   open: boolean;
@@ -36,11 +35,13 @@ export function ResetDialog({
   showDoNotShowAgain = true,
 }: ResetDialogProps) {
   const [doNotShowAgain, setDoNotShowAgain] = React.useState(false);
+  const [wasOpen, setWasOpen] = React.useState(open);
   const doNotShowAgainId = React.useId();
 
-  useEffect(() => {
+  if (open !== wasOpen) {
+    setWasOpen(open);
     if (!open) setDoNotShowAgain(false);
-  }, [open]);
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

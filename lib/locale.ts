@@ -9,7 +9,7 @@ export function formatNumber(x: number) {
  * Formats a time delta (in milliseconds) as a human-readable string.
  * Examples: "just now", "5m ago", "2h ago", "3d ago", "Aug 5, 2025"
  */
-export function formatTimeDelta(ms: number): string {
+export function formatTimeDelta(ms: number, referenceTime?: number): string {
   const seconds = Math.floor(ms / 1000);
   if (seconds < 60) return "just now";
   const minutes = Math.floor(seconds / 60);
@@ -19,7 +19,7 @@ export function formatTimeDelta(ms: number): string {
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
   // Otherwise, show the date
-  const date = new Date(Date.now() - ms);
+  const date = new Date((referenceTime ?? Date.now()) - ms);
   return date.toLocaleDateString(undefined, {
     year: "numeric",
     month: "short",

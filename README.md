@@ -17,6 +17,23 @@ npm run dev
 
 The development server runs at `http://localhost:3000`.
 
+## Pull request checks
+
+Pull requests targeting `main` run Lint, TypeScript, and Jest as separate GitHub
+Actions checks. To run the same checks locally with Node.js 22.13 or newer:
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+```
+
+Lint uses Next.js's Core Web Vitals and TypeScript ESLint presets. The presets
+use TypeScript 6's JavaScript API, while the TypeScript check generates Next.js
+route types and runs the TypeScript 7 compiler. Jest runs the full suite.
+These checks need no Supabase instance or production credentials.
+
 ## Deployment
 
 Use the existing `flipper-v2` Vercel project. See the
