@@ -22,6 +22,7 @@ export default defineConfig({
     stdout: "pipe",
     env: {
       NODE_ENV: "production",
+      FLIPPER_SMOKE_BUILD: "1",
       NEXT_PUBLIC_SITE_URL: canonicalSiteUrl,
       NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:1",
       NEXT_PUBLIC_SUPABASE_ANON_KEY: "smoke-test-anon-key",

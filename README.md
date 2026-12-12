@@ -44,8 +44,8 @@ npx playwright install --only-shell chromium
 npm run test:smoke
 ```
 
-The suite builds and serves the production app on `127.0.0.1:3100` with
-test-only Supabase values and analytics disabled. It checks the landing page,
+The suite builds into `.next-smoke/` and serves the app on `127.0.0.1:3100`
+with test-only Supabase values and analytics disabled. It checks the landing page,
 sign-in form, and signed-out redirect from `/authenticated/deals` without
 contacting the live deployment. Failed tests retain a Playwright trace under
 `test-results/`, which GitHub Actions uploads as `chromium-smoke-traces`.

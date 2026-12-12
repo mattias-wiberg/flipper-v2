@@ -10,5 +10,5 @@ export default defineConfig([
     files: ["**/*.{js,cjs}"],
     rules: { "@typescript-eslint/no-require-imports": "off" },
   },
-  globalIgnores(["coverage/", ".vercel/"]),
+  globalIgnores(["coverage/", ".vercel/", ".next-smoke/"]),
 ]);
