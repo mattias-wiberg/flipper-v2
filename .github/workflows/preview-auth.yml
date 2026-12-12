@@ -1,0 +1,62 @@
+name: Preview Auth
+run-name: "Preview Auth PR #${{ inputs.pr_number }} at ${{ inputs.head_sha }} on ${{ inputs.deployment_id }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Open same-repository PR targeting main
+        type: string
+        required: true
+      head_sha:
+        description: Full reviewed PR head commit SHA
+        type: string
+        required: true
+      deployment_id:
+        description: Exact Vercel Preview deployment ID
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: preview-auth
+  cancel-in-progress: false
+
+jobs:
+  signup:
+    if: github.ref == 'refs/heads/main'
+    name: Approved Preview Signup
+    environment: preview-auth
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/preview-auth/signup.js
+        env:
+          DEBUG: ""
+          PWDEBUG: "0"
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          PR_HEAD_SHA: ${{ inputs.head_sha }}
+          VERCEL_DEPLOYMENT_ID: ${{ inputs.deployment_id }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          PREVIEW_AUTH_APPROVED_CALLBACK: ${{ vars.PREVIEW_AUTH_APPROVED_CALLBACK }}
+          PREVIEW_AUTH_EMAIL_DOMAIN: ${{ vars.PREVIEW_AUTH_EMAIL_DOMAIN }}
+          PREVIEW_AUTH_EMAIL_FROM: ${{ vars.PREVIEW_AUTH_EMAIL_FROM }}
+          PREVIEW_AUTH_RESEND_KEY: ${{ secrets.PREVIEW_AUTH_RESEND_KEY }}
+          PREVIEW_AUTH_SIGNING_KEY: ${{ secrets.PREVIEW_AUTH_SIGNING_KEY }}
+          PREVIEW_AUTH_SUPABASE_KEY: ${{ secrets.PREVIEW_AUTH_SUPABASE_KEY }}
+          PREVIEW_AUTH_VERCEL_BYPASS: ${{ secrets.PREVIEW_AUTH_VERCEL_BYPASS }}

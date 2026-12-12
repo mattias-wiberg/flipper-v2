@@ -31,7 +31,7 @@ jobs:
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps --only-shell chromium
 
-      - name: Run browser smoke tests
+      - name: Run browser tests with disposable Supabase
         run: npm run test:smoke
 
       - name: Upload Playwright traces

@@ -36,7 +36,8 @@ These checks need no Supabase instance or production credentials.
 
 ### Browser smoke tests
 
-Run the same Chromium suite used by the **Chromium Smoke** PR check.
+Start Docker and run the same Chromium suite used by the **Chromium Smoke** PR
+check. The test uses ports 3100, 55321, and 55322.
 
 ```sh
 npm ci
@@ -44,11 +45,30 @@ npx playwright install --only-shell chromium
 npm run test:smoke
 ```
 
-The suite builds into `.next-smoke/` and serves the app on `127.0.0.1:3100`
-with test-only Supabase values and analytics disabled. It checks the landing page,
-sign-in form, and signed-out redirect from `/authenticated/deals` without
-contacting the live deployment. Failed tests retain a Playwright trace under
-`test-results/`, which GitHub Actions uploads as `chromium-smoke-traces`.
+Each run starts a fresh local Supabase stack, applies the checked-in migrations,
+and creates a test user with two market orders. The suite builds into
+`.next-smoke/` and serves the app on `127.0.0.1:3100` with local Supabase keys
+and analytics disabled. Chromium checks the landing page, the sign-in form,
+the signed-out deals redirect, and that the seeded deal appears after signing in.
+The runner removes its Supabase stack and data when the suite exits. Failed
+browser tests retain a trace under `test-results/`, which GitHub Actions uploads
+as `chromium-smoke-traces`.
+
+### Golden ingestion and deal calculation
+
+With Docker running, fetch the two Git LFS fixtures and run the golden check.
+It uses the same disposable Supabase runner as the browser smoke suite and
+serves the app on port 3120. Chromium is unnecessary for this check.
+
+```sh
+git lfs pull --include="mocker/data/marketorders.*"
+npm run test:golden
+```
+
+The **Golden Ingestion and Deals** PR check runs independently of Chromium.
+It reports HTTP replay, persisted-order comparison, and deal calculation as
+separate steps. See the [golden replay documentation](mocker/README.md#golden-replay)
+for the expected results.
 
 ## Deployment
 

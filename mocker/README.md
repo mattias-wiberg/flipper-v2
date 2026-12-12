@@ -31,6 +31,15 @@ Keep this baseline separate from any failures introduced by the upgrade.
 The raw market-order capture can be replayed through the real ingest route and
 compared with the checked-in expected result.
 
+`npm run test:golden` also runs the production deal calculator over the orders
+exported from that replay. It uses the exporter’s ID order, fixed deal settings,
+and a fixed timestamp in place of each database-generated creation time.
+`tests/golden/deals.expected.json` captures the result from `d0be652` using the
+verified persisted-order fixture. Its SHA-256 covers the complete JSON result,
+including every deal and field. Counts and the first deal give reviewers a
+readable summary. Update the baseline only for an intentional, reviewed change
+to the deal result.
+
 ## Verification flow
 
 Before running the test:

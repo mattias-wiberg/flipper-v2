@@ -13,6 +13,7 @@
     "db:generate:types:local": "supabase gen types typescript --local > database.types.ts",
     "mock:order:ingest": "node --experimental-fetch ./mocker/sendOrders.js",
     "golden:orders": "node --experimental-fetch ./mocker/getOrders.js --compare",
+    "test:golden": "node tests/smoke/run.mjs --golden",
     "sync:ao-dumps": "node --experimental-fetch utils/syncAoDumps.js",
     "format:items": "node utils/itemsFormatter.js",
     "format:world": "node utils/worldFormatter.js",
@@ -22,7 +23,7 @@
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "verify:env": "node scripts/validate-production-env.mjs",
     "gate:release": "node scripts/release-gate/index.mjs",
-    "test:smoke": "playwright test"
+    "test:smoke": "node tests/smoke/run.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
