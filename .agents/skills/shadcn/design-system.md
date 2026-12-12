@@ -1,14 +1,14 @@
 # Design Systems from DESIGN.md
 
-Apply a `DESIGN.md` to an existing shadcn app's theme and components, or build a new showcase app from a preset.
+Build a new app from a preset, install every component, restyle it from a `DESIGN.md`, then render a design system page.
 
 Trigger phrases: "build me a design system using <preset>", "apply this DESIGN.md", "create a showcase / design system page", "make shadcn look like <brand>".
 
 ## Contents
 
 - Inputs to confirm
-- Step 1: Prepare the target project
-- Step 2: Prepare components
+- Step 1: Scaffold
+- Step 2: Install everything
 - Step 3: Read the DESIGN.md
 - Step 4: Map tokens to the theme
 - Step 5: Map component recipes to variants
@@ -22,24 +22,17 @@ Trigger phrases: "build me a design system using <preset>", "apply this DESIGN.m
 
 | Input     | Default                             | Notes                                                                                                                                    |
 | --------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Project   | Current app for an in-place restyle | Use the requested app or workspace with `components.json`. Scaffold when the user requests a new app.                                    |
-| Preset    | Optional                            | Code (`b0`), style name (`luma`) or URL. Without one, keep the existing preset or pick a style for a new app.                            |
-| DESIGN.md | Required                            | A path, URL or pasted content. Copy it into a new showcase app as `DESIGN.md`.                                                           |
-| Template  | `vite`                              | New apps only. Use `next` for Next.js, App Router or SSR.                                                                                |
-| App name  | Derived from the brand in DESIGN.md | New apps only. Use kebab-case.                                                                                                           |
-| Base      | `base` for a new app                | Keep the configured base in an existing app. For new apps, use `radix` or `ui-sdk` when requested. Use `info --json` to check the base.  |
+| Preset    | Optional                            | Code (`b0`), style name (`luma`) or URL. Pass it through. Never decode it by hand. Without one, pick a style (see Step 1).               |
+| DESIGN.md | Required                            | A path, URL or pasted content. Copy it into the new app root as `DESIGN.md`.                                                             |
+| Template  | `vite`                              | Use `next` when the user says Next.js, App Router or SSR.                                                                                |
+| App name  | Derived from the brand in DESIGN.md | Kebab-case.                                                                                                                              |
+| Base      | `base`                              | Pass `--base` without a preset code. Use `radix` or `ui-sdk` only when the user asks. `info --json` decides `render` vs `asChild`.       |
 
 If the DESIGN.md path can't be read (macOS privacy blocks `~/Downloads` and `~/Desktop` for some hosts), ask the user to copy it into the working directory. Don't guess its contents.
 
 ---
 
-## Step 1: Prepare the Target Project
-
-### Existing app
-
-Change into the requested project directory and run `npx shadcn@latest info --json`. Use its configured base, aliases, theme file, and installed components. If no preset was requested, keep the current preset. If the user supplied one, use the [preset workflow](./SKILL.md#workflow) from this directory. For a theme-only preset update, use `npx shadcn@latest apply <code> --only theme`. Refresh project info after applying a preset.
-
-### New app
+## Step 1: Scaffold
 
 With a preset code from the user:
 
@@ -85,11 +78,7 @@ The theme gets replaced by the DESIGN.md anyway. The style decides geometry the 
 
 State the choice and the reason in one line ("Picked maia: 40px controls, 12–16px cards, generous padding"). If the user names a style, use it. Read `base`, `style`, `iconLibrary`, `tailwindCssFile` and `aliases` from `info` before writing any code.
 
-## Step 2: Prepare Components
-
-In an existing app, use the installed components and providers. Add individual components only when the requested design needs them. Continue to Step 3.
-
-For a new showcase app, install the catalog and count the files:
+## Step 2: Install Everything
 
 ```bash
 npx shadcn@latest add --all -y
@@ -346,8 +335,6 @@ Re-grep before editing (`grep -n "\bh-8\b\|size-8\b" <ui>/*.tsx`); other styles 
 
 ## Step 6: Build the Design System Page
 
-For an in-place restyle, skip this step unless the request includes a showcase.
-
 Follow [design-system-page.md](./design-system-page.md). It sets the section outline, how to present each foundation, the component tiers and block anatomy, pinned state matrices, edge cases, do/don't pairs, and recipes.
 
 In short:
@@ -389,11 +376,11 @@ It lists every component file that no showcase file imports. Fix the list until 
 
 Start the dev server and check it in a browser:
 
-1. Run the target app's typecheck.
+1. App typecheck passes (see Step 2).
 2. No console errors.
 3. Loads at `scrollY === 0`. Anything else means a component is stealing scroll on mount.
 4. No horizontal overflow at 375px and 1280px: `document.documentElement.scrollWidth <= innerWidth`.
-5. Screenshot the changed screens. For a showcase, capture the hero, Foundations, one form section and one dark band. Compare canvas color, display font, radius, and focus ring with the DESIGN.md.
+5. Screenshot the hero, Foundations, one form section and one dark band. Compare against the DESIGN.md: canvas color, CTA color, display font, radius, focus ring.
 6. Toggle dark mode once.
 
 ---

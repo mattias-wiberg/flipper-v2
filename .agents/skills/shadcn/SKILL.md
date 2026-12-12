@@ -196,12 +196,14 @@ npx shadcn@latest docs button dialog select
 
 ## Design Systems from DESIGN.md
 
-Follow [design-system.md](./design-system.md) when working from a `DESIGN.md` or brand spec.
+When the user asks for a design system from a `DESIGN.md` (or a brand spec), with or without a preset, follow [design-system.md](./design-system.md) end to end:
 
-- **Existing app with `components.json`** — Work in the target project, keep its configured base, and map the design onto its theme and installed components. Use the preset workflow above if the user requested a preset. Build a showcase only if requested.
-- **New showcase app** — Scaffold in a new directory, change into it, and install the component catalog. Then apply the design tokens, restyle components, and build the showcase.
-
-Verify the result in the target app, including its typecheck and browser checks.
+1. `init --preset <code> --template <vite|next> --name <app> --no-monorepo -y`. Without a preset code, pick the closest style and pass `--base base --preset <style>`. Use `--base ui-sdk` when the user asks for UI SDK. Then `add --all -y`.
+2. Read the DESIGN.md frontmatter, Do's and Don'ts, and Known Gaps before editing.
+3. Map its tokens onto the shadcn variables in `tailwindCssFile`. Pin the radius scale, shadows, fonts and `type-*` utilities.
+4. Restyle components by editing their `cva` variants. Change control heights together.
+5. Build the design system page per [design-system-page.md](./design-system-page.md): contrast-checked color roles, type specimens, pinned state matrices, edge cases, do/don't pairs, recipes. Check coverage with `scripts/showcase-coverage.mjs`.
+6. Verify in a browser: typecheck, no console errors, loads at the top, no horizontal overflow, dark mode.
 
 ## Updating Components
 
@@ -226,7 +228,6 @@ npx shadcn@latest init --name my-app --preset a2r6bw --template vite
 npx shadcn@latest init --name my-ds --preset b0 --template vite --no-monorepo -y
 npx shadcn@latest init --name my-ds --base base --preset maia --template vite --no-monorepo -y
 npx shadcn@latest init --name my-ds --base ui-sdk --preset maia --template vite --no-monorepo -y
-cd my-ds
 npx shadcn@latest add --all -y
 
 # Create a monorepo project.
