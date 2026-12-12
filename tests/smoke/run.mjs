@@ -1,4 +1,5 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -20,20 +21,43 @@ const projectId = basename(workdir).toLowerCase();
 const configDir = join(workdir, "supabase");
 const args = process.argv.slice(2);
 const golden = args[0] === "--golden";
+let playwrightChild;
+let interruptionCode;
 
-function supabaseCommand(args, stdio = "inherit") {
-  return execFileSync(
+function onSignal(signal) {
+  interruptionCode ??= signal === "SIGINT" ? 130 : 143;
+  // Windows delivers Ctrl+C to both processes in the console. Forwarding it
+  // with child.kill() there would terminate Playwright before its own cleanup.
+  if (
+    process.platform !== "win32" &&
+    playwrightChild &&
+    !playwrightChild.killed
+  ) {
+    playwrightChild.kill("SIGINT");
+  }
+}
+
+async function supabaseCommand(args, stdio = "inherit") {
+  const child = spawn(
     process.execPath,
     [supabase, ...args, "--workdir", workdir],
     {
-      encoding: "utf8",
       env: { ...process.env, SUPABASE_TELEMETRY_DISABLED: "1" },
       stdio,
     },
   );
+  let stdout = "";
+  child.stdout?.setEncoding("utf8").on("data", (chunk) => {
+    stdout += chunk;
+  });
+  const [code, signal] = await once(child, "close");
+  if (code !== 0) {
+    throw new Error(`Supabase ${args[0]} exited with ${signal ?? code}`);
+  }
+  return stdout;
 }
 
-try {
+async function run() {
   await mkdir(configDir);
   const config = await readFile(
     new URL("./supabase.toml", import.meta.url),
@@ -46,9 +70,10 @@ try {
   await cp("supabase/migrations", join(configDir, "migrations"), {
     recursive: true,
   });
+  if (interruptionCode) return;
 
   console.log("Starting disposable Supabase and applying migrations...");
-  supabaseCommand(
+  await supabaseCommand(
     [
       "start",
       "--exclude",
@@ -56,8 +81,10 @@ try {
     ],
     ["ignore", "ignore", "inherit"],
   );
+  if (interruptionCode) return;
+
   const status = JSON.parse(
-    supabaseCommand(
+    await supabaseCommand(
       ["status", "--output", "json"],
       ["ignore", "pipe", "inherit"],
     ),
@@ -77,8 +104,10 @@ try {
     );
   }
 
-  if (!golden) await seedDeal(apiUrl, serviceRoleKey);
-  const result = spawnSync(
+  if (!golden && !interruptionCode) await seedDeal(apiUrl, serviceRoleKey);
+  if (interruptionCode) return;
+
+  playwrightChild = spawn(
     process.execPath,
     [
       playwright,
@@ -102,14 +131,27 @@ try {
       stdio: "inherit",
     },
   );
-  if (result.error) {
-    throw result.error;
-  }
-  process.exitCode = result.status ?? 1;
+  const [code] = await once(playwrightChild, "close");
+  playwrightChild = undefined;
+  process.exitCode = code ?? 1;
+}
+
+process.on("SIGINT", onSignal);
+process.on("SIGTERM", onSignal);
+try {
+  await run();
+} catch (error) {
+  if (!interruptionCode) throw error;
 } finally {
   try {
-    supabaseCommand(["stop", "--no-backup", "--project-id", projectId]);
+    await supabaseCommand(["stop", "--no-backup", "--project-id", projectId]);
   } finally {
-    await rm(workdir, { recursive: true, force: true });
+    try {
+      await rm(workdir, { recursive: true, force: true });
+    } finally {
+      process.off("SIGINT", onSignal);
+      process.off("SIGTERM", onSignal);
+      if (interruptionCode) process.exitCode = interruptionCode;
+    }
   }
 }
