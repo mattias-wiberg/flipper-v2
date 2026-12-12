@@ -22,7 +22,7 @@
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "verify:env": "node scripts/validate-production-env.mjs",
     "gate:release": "node scripts/release-gate/index.mjs",
-    "test:smoke": "playwright test"
+    "test:smoke": "node tests/smoke/run.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
