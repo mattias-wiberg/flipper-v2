@@ -54,8 +54,9 @@ _Avoid_: Client, buyer, account
 
 The skill infers which structure applies:
 
-- If `GLOSSARY-MAP.md` exists, read it to find contexts
-- If only a root `GLOSSARY.md` exists, single context
-- If neither exists, create a root `GLOSSARY.md` lazily when the first term is resolved
+- If `GLOSSARY-MAP.md` or legacy `CONTEXT-MAP.md` exists at the root, read the map and follow the relevant context links. Use the existing glossary at each linked path, including legacy `CONTEXT.md` files.
+- Otherwise, use the existing root `GLOSSARY.md` or legacy `CONTEXT.md` as the single-context glossary.
+- If neither a map nor a glossary exists under either naming convention, create a root `GLOSSARY.md` lazily when the first term is resolved.
+- If both names exist for the same map or context, check the repository's domain docs for the canonical file. If they do not settle it, ask which to use before editing.
 
 When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.

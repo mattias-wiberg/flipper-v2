@@ -22,7 +22,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. If a legacy file exists, offer to `git mv` it to its `GLOSSARY` name and rewrite those names in `docs/agents/domain.md`.
+- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. Follow any legacy map links to inventory per-context `CONTEXT.md` files. If legacy files exist, offer to migrate the map, the root or per-context glossary files, and their references together.
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
@@ -66,12 +66,15 @@ Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSS
 
 Show the user a draft of:
 
+- Any accepted glossary moves and reference updates
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
 
 Let them edit before writing.
 
 ### 4. Write
+
+If the user accepted the glossary migration, check for destination conflicts before moving any files. Resolve conflicts with the user before continuing. Use `git mv` for the legacy root map and each existing legacy glossary, including any per-context files the map links to. For example, move `src/ordering/CONTEXT.md` to `src/ordering/GLOSSARY.md` and update its link in the renamed map. Update references in `AGENTS.md`, `CLAUDE.md`, `docs/agents/domain.md`, and any other repository docs that point to the moved files. Verify that every context link resolves. If the user keeps the legacy names, document the existing paths.
 
 **Pick the file to edit:**
 

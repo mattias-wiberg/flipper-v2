@@ -134,17 +134,48 @@ ask_secret() {
   printf -v "$key" '%s' "$input"
 }
 
-# write_env KEY VALUE upserts KEY='VALUE' into ENV_FILE (replaces any existing
-# line) and sets $KEY. Idempotent. Creates ENV_FILE at mode 0600; writes through
-# a symlink and keeps an existing file's mode.
+# Write the new file beside its target so the final rename is atomic.
+_write_env_file() (
+  local key="$1" value="$2" target="$ENV_FILE" next tmp status hops=0 sq="'\\''"
+
+  [[ "$target" == /* ]] || target="$PWD/$target"
+  while [[ -L "$target" ]]; do
+    (( ++hops <= 40 )) || return 1
+    next=$(readlink "$target") || return 1
+    case "$next" in
+      /*) target="$next" ;;
+      *) target="${target%/*}/$next" ;;
+    esac
+  done
+
+  [[ ! -e "$target" || ( -f "$target" && -w "$target" ) ]] || return 1
+  tmp=$(umask 077; mktemp "${target%/*}/.wizard-env.XXXXXXXX") || return 1
+  trap 'rm -f "$tmp"' EXIT
+  trap 'exit 1' HUP INT TERM
+  chmod 600 "$tmp" || return 1
+
+  if [[ -e "$target" ]]; then
+    grep -vE "^${key}=" "$target" > "$tmp" || {
+      status=$?
+      [[ "$status" -eq 1 ]] || return "$status"
+    }
+  fi
+  printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp" || return 1
+  mv -f "$tmp" "$target" || return 1
+)
+
+# write_env KEY VALUE upserts KEY='VALUE' into ENV_FILE and sets $KEY.
+# Writes through symlinks and installs the completed file with mode 0600.
 write_env() {
-  local key="$1" value="$2" tmp sq="'\\''"
-  [[ -e "$ENV_FILE" ]] || (umask 077 && : > "$ENV_FILE")
-  tmp=$(mktemp)
-  grep -vE "^${key}=" "$ENV_FILE" > "$tmp" || true
-  printf "%s='%s'\n" "$key" "${value//\'/$sq}" >> "$tmp"
-  cat "$tmp" > "$ENV_FILE"
-  rm -f "$tmp"
+  local key="$1" value="$2"
+  if [[ ! "$key" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]; then
+    warn "invalid environment variable name: $key"
+    return 1
+  fi
+  if ! _write_env_file "$key" "$value"; then
+    warn "could not update $ENV_FILE; check the target and its directory permissions"
+    return 1
+  fi
   printf -v "$key" '%s' "$value"
   WRITTEN_ENV+=("$key")
   printf '  %s✓ wrote%s %s → %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"
