@@ -22,10 +22,10 @@ Every issue body ends with this footer, `<n>` being the issue's number:
 [Open in Claude](https://mattias-wiberg.github.io/claude-links/?repo=mattias-wiberg/flipper-v2&issue=<n>)
 ```
 
-Append it by piping the current body plus the footer back into the issue:
+Append it by reading the current body and, only if that read succeeds, writing it back with the footer:
 
 ```bash
-{ gh issue view <n> --json body --jq .body; printf '\n\n---\n[Open in Claude](https://mattias-wiberg.github.io/claude-links/?repo=mattias-wiberg/flipper-v2&issue=%s)\n' <n>; } | gh issue edit <n> --body-file -
+body=$(gh issue view <n> --json body --jq .body) && printf '%s\n\n---\n[Open in Claude](https://mattias-wiberg.github.io/claude-links/?repo=mattias-wiberg/flipper-v2&issue=%s)\n' "$body" <n> | gh issue edit <n> --body-file -
 ```
 
 The link is the same whatever the issue's state: clicking it opens a Claude desktop session prefilled with the user-only skill that matches the issue's labels at that moment (`/triage`, `/implement`, `/wayfinder`). When the page can't read the labels (private repo, GitHub API rate limit), it prefills only the issue URL and the user picks the skill. The link goes through a redirect page because GitHub strips `claude://` links. The link carries only `repo` and `issue`; the page supplies the local folder.
