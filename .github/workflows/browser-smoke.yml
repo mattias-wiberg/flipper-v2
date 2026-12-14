@@ -22,9 +22,10 @@ jobs:
           persist-credentials: false
 
       # This check is required, so a docs-only PR skips the steps, never the job.
+      # The classifier comes from the base, so a PR can't waive the suite by editing it.
       - id: changes
         run: |
-          if sh scripts/docs-only-change.sh HEAD^1 HEAD; then
+          if script=$(git show HEAD^1:scripts/docs-only-change.sh) && sh -c "$script" sh HEAD^1 HEAD; then
             echo "docs_only=true" >> "$GITHUB_OUTPUT"
             echo "Only Markdown changed; skipping Chromium Smoke."
           else
