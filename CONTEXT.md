@@ -89,7 +89,7 @@ A player market in a city (Thetford, Lymhurst, Bridgewatch, Martlock, Fort Sterl
 The pairing deal discovery is meant to consider: a city-market sell order matched with a Black Market buy order. Deal matching does not enforce this yet; see issue #132.
 
 **Potential deal**:
-A sell order and buy order pair that passes the user's filters, with its per-unit profit after the pair's required upgrades. A pair yields at most one potential deal.
+A sell order and buy order for the same item group that pass the user's filters, with their per-unit profit after the pair's required upgrades. A pair yields at most one potential deal; deal discovery does not enforce this yet, see issue #134.
 _Avoid_: candidate, match, when referring to a pair before allocation
 
 **Deal**:
