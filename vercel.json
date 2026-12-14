@@ -1,0 +1,4 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "sh scripts/docs-only-change.sh \"${VERCEL_GIT_PREVIOUS_SHA:-HEAD^}\" HEAD"
+}
