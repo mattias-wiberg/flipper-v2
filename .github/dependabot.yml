@@ -4,7 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Wait a day after a release before proposing it, to dodge freshly compromised packages.
+    cooldown:
+      default-days: 1
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 1
