@@ -79,14 +79,14 @@ _Avoid_: open redirect, when referring to this constrained Auth flow
 The person responsible for deploying, monitoring, backing up, restoring, and rolling back the web-and-observability plane.
 
 **Black Market**:
-The Caerleon NPC market (location ID `3003`) whose buy orders are the demand side of every deal.
+The Caerleon NPC market (location ID `3003`) whose buy orders are the intended demand side of a deal.
 _Avoid_: Caerleon, when referring to this location
 
 **City market**:
 A player market in a city (Thetford, Lymhurst, Bridgewatch, Martlock, Fort Sterling, Caerleon, or Brecilien) whose sell orders are the supply side of a deal.
 
 **Supported route**:
-The only pairing deal discovery considers: a city-market sell order matched with a Black Market buy order.
+The pairing deal discovery is meant to consider: a city-market sell order matched with a Black Market buy order. Deal matching does not enforce this yet; see issue #132.
 
 **Supabase project**:
 The existing authoritative service for Flipper authentication, tokens, orders, row-level access, and scheduled cleanup in this rollout.
