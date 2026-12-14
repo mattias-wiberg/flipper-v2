@@ -4,7 +4,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 ## Conventions
 
-- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies. Then add the **footer** (below) with `gh issue edit <number> --body-file`. The issue is created once its body ends with the footer carrying its own number.
+- **Create an issue**: `gh issue create --title "..." --body "..."`. Use a heredoc for multi-line bodies. Then add the **footer** (below), which needs the new issue's number. The issue is created once its body ends with the footer carrying its own number.
 - **Read an issue**: `gh issue view <number> --comments`, filtering comments by `jq` and also fetching labels.
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
@@ -22,7 +22,13 @@ Every issue body ends with this footer, `<n>` being the issue's number:
 [Open in Claude](https://mattias-wiberg.github.io/claude-links/?repo=mattias-wiberg/flipper-v2&issue=<n>)
 ```
 
-The link is the same whatever the issue's state: clicking it opens a Claude desktop session prefilled with the user-only skill that matches the issue's labels at that moment (`/triage`, `/implement`, `/wayfinder`). The link goes through a redirect page because GitHub strips `claude://` links. The link carries only `repo` and `issue`; the page supplies the local folder.
+Append it by piping the current body plus the footer back into the issue:
+
+```bash
+{ gh issue view <n> --json body --jq .body; printf '\n\n---\n[Open in Claude](https://mattias-wiberg.github.io/claude-links/?repo=mattias-wiberg/flipper-v2&issue=%s)\n' <n>; } | gh issue edit <n> --body-file -
+```
+
+The link is the same whatever the issue's state: clicking it opens a Claude desktop session prefilled with the user-only skill that matches the issue's labels at that moment (`/triage`, `/implement`, `/wayfinder`). When the page can't read the labels (private repo, GitHub API rate limit), it prefills only the issue URL and the user picks the skill. The link goes through a redirect page because GitHub strips `claude://` links. The link carries only `repo` and `issue`; the page supplies the local folder.
 
 For the label mapping and other link forms (a specific skill, an existing session), read the README of `mattias-wiberg/claude-links`.
 
