@@ -4,8 +4,6 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
-    paths-ignore:
-      - "**.md"
 
 permissions:
   contents: read
@@ -16,24 +14,41 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Depth 2 fetches the PR merge commit and its first parent, the base tip.
       - name: Check out repository
         uses: actions/checkout@v7
         with:
+          fetch-depth: 2
           persist-credentials: false
 
+      # This check is required, so a docs-only PR skips the steps, never the job.
+      # The classifier comes from the base, so a PR can't waive the suite by editing it.
+      - id: changes
+        run: |
+          if script=$(git show HEAD^1:scripts/docs-only-change.sh) && sh -c "$script" sh HEAD^1 HEAD; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Only Markdown changed; skipping Chromium Smoke."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Node.js
+        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
       - name: Install npm dependencies
+        if: steps.changes.outputs.docs_only != 'true'
         run: npm ci
 
       - name: Install Chromium and system dependencies
+        if: steps.changes.outputs.docs_only != 'true'
         run: npx playwright install --with-deps --only-shell chromium
 
       - name: Run browser tests with disposable Supabase
+        if: steps.changes.outputs.docs_only != 'true'
         run: npm run test:smoke
 
       - name: Upload Playwright traces

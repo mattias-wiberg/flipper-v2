@@ -4,8 +4,6 @@ on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
-    paths-ignore:
-      - "**.md"
 
 permissions:
   contents: read
@@ -16,13 +14,39 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      # Depth 2 fetches the PR merge commit and its first parent, the base tip.
+      # It goes in its own folder: checking out again over it would leave LFS
+      # files as pointers. The next checkout replaces the folder.
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          path: docs-check
+          persist-credentials: false
+
+      # This check is required, so a docs-only PR skips the steps, never the job.
+      # The classifier comes from the base, so a PR can't waive the suite by editing it.
+      - id: changes
+        working-directory: docs-check
+        run: |
+          if script=$(git show HEAD^1:scripts/docs-only-change.sh) && sh -c "$script" sh HEAD^1 HEAD; then
+            echo "docs_only=true" >> "$GITHUB_OUTPUT"
+            echo "Only Markdown changed; skipping Golden Ingestion and Deals."
+          else
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # This checkout fetches the LFS fixtures only when the replay runs.
+      - if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/checkout@v7
         with:
           lfs: true
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - if: steps.changes.outputs.docs_only != 'true'
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run test:golden
+      - if: steps.changes.outputs.docs_only != 'true'
+        run: npm ci
+      - if: steps.changes.outputs.docs_only != 'true'
+        run: npm run test:golden
