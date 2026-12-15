@@ -88,6 +88,29 @@ A player market in a city (Thetford, Lymhurst, Bridgewatch, Martlock, Fort Sterl
 **Supported route**:
 The pairing deal discovery is meant to consider: a city-market sell order matched with a Black Market buy order. Deal matching does not enforce this yet; see issue #132.
 
+**Potential deal**:
+A sell order and buy order for the same item group that pass the user's filters, with their per-unit profit after the pair's required upgrades. A pair yields at most one potential deal; deal discovery does not enforce this yet, see issue #134.
+_Avoid_: candidate, match, when referring to a pair before allocation
+
+**Deal**:
+A potential deal chosen during allocation, with the amount traded.
+
+**Allocation**:
+Choosing which potential deals to take and how much of each, given that every order's amount can be used only once.
+
+**Required upgrades**:
+The quality reroll and enchantment upgrade a sell order's item needs before the buy order accepts it: at least the buy order's quality and exactly its enchantment.
+
+**Direct match**:
+A potential deal with no required upgrades.
+
+**Quality reroll**:
+Rerolling an item's quality at the Repair Station until it reaches at least a target quality. A reroll never lowers quality.
+_Avoid_: quality upgrade
+
+**Enchantment upgrade**:
+Raising an item's enchantment level at the Artifact Foundry with runes, souls, or relics of the item's tier. It keeps the item's quality.
+
 **Supabase project**:
 The existing authoritative service for Flipper authentication, tokens, orders, row-level access, and scheduled cleanup in this rollout.
 _Avoid_: self-hosted database, when referring to the first rollout's data and Auth service
