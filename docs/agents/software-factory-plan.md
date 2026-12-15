@@ -19,7 +19,7 @@ Status: agreed plan, not built yet. Each numbered item under [Build order](#buil
 | 1. Intake | Human talks to an agent (`intake` skill), or anyone fills an issue form | Agent sorts bug / feature / chore, searches related and duplicate issues, reads the code, CONTEXT.md and ADRs, reproduces bugs, checks features fit the domain | Issue in the form's structure, footer link, `needs-triage` |
 | 2. Triage | **Human decides**, agent drafts (`triage`) | Label chosen. Big items go through `to-spec` then `to-tickets` or a wayfinder map. Schema and API decisions are settled in the spec | Label, agent brief, sub-issues and `blocked_by` |
 | 3. Pick and claim | **Human** | Take the top unblocked item from Project #9, assign yourself, open it in your harness | Assignee (the claim) |
-| 4. Implement | Agent in any harness, as hands-off as the person likes | `implement` (single ticket) or `implement-spec` (whole feature on one integration branch, one PR), using `tdd` and `code-review` | Branch, then PR with `Closes #N` |
+| 4. Implement | Agent in any harness, as hands-off as the person likes | `implement` (single ticket) or `implement-spec` (whole feature on one integration branch, one PR), using `tdd` and `code-review`. The work order, not the skill, requires a new branch and a PR; issues close only when the PR merges | Branch, then PR with `Closes #N` |
 | 5. Checks | GitHub runs them; agent fixes until green | Required checks, CodeRabbit, Vercel preview | Green PR; board moves to "In review" |
 | 6. Review and merge | **Human**, ideally not the session driver | Review intent, evidence and risk, not every line. Comments go back to the same local session | Merge closes the issue; board moves to "Done" |
 | 7. Retro | **Human**, weekly | Run `retro` on the weekly retro issue; fixes land as PRs to skills, AGENTS.md, CONTEXT.md, checks | `retro-action` sub-issues |
@@ -31,12 +31,16 @@ The `to-spec` conversation counts as the triage gate: `to-spec` labels specs `re
 | Label | Next skill |
 |---|---|
 | `needs-triage` | `triage` |
-| `ready-for-agent` | `implement`, or `implement-spec` for a spec with tickets |
+| `ready-for-agent`, no sub-issues | `implement` |
+| `ready-for-agent`, has sub-issues (a spec) | `implement-spec` |
 | `ready-for-human` | `implement`, paired with a person |
 | `wayfinder:map` | `wayfinder` |
+| `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, `wayfinder:task` | `wayfinder`, given the parent map and this ticket |
 | `retro` | `retro` |
 
-Any harness can act on it: "Follow `.agents/skills/<skill>/SKILL.md` for mattias-wiberg/flipper-v2#<n>."
+Labels alone cannot tell a single ticket from a spec, so the link also checks for sub-issues.
+
+Any harness can act on it: "Follow `.agents/skills/<skill>/SKILL.md` for mattias-wiberg/flipper-v2#<n>. Work on a new branch, open a PR that closes the issue(s), and close nothing directly: issues close when the PR merges." The PR clause matters because `implement` commits to the current branch without opening a PR, and `implement-spec` closes tickets directly unless a PR is asked for.
 
 ## Decisions
 
@@ -44,6 +48,7 @@ Any harness can act on it: "Follow `.agents/skills/<skill>/SKILL.md` for mattias
 
 - GitHub issue forms (`.github/ISSUE_TEMPLATE/bug.yml`, `feature.yml`) with required fields, and `blank_issues_enabled: false`. Humans define these; they are the deterministic part.
 - New repo-owned `intake` skill fills **the same fields** by reading those form files, so the web form and the agent produce the same structure. Repo-owned (not from `skills-lock.json`) so `skills update` never overwrites it.
+- Issues submitted straight through a form get the footer from a small workflow on `issues: opened` that appends it with the new issue number (same footer as `docs/agents/issue-tracker.md`; skips bodies that already have it).
 - After creating the issue, `intake` offers to continue straight into `triage` in the same session; the human still picks the label.
 
 ### Review
@@ -78,7 +83,7 @@ Any harness can act on it: "Follow `.agents/skills/<skill>/SKILL.md` for mattias
 
 ### Per-harness links (`claude-links` repo)
 
-Every link pre-fills the same prompt without sending it, so the human click stays the checkpoint. The page picks the skill from the issue's labels and remembers the last harness used.
+Every link pre-fills the same prompt without sending it, so the human click stays the checkpoint. The page picks the skill from the issue's labels and sub-issues (see the label table) and remembers the last harness used.
 
 | Harness | Link |
 |---|---|
@@ -100,7 +105,8 @@ Enable Project #9's built-in workflows only: auto-add from this repo, linked PR 
 - **Per-session Supabase via one script**, generalised from `tests/smoke/run.mjs` (unique `project_id`, own config and `--workdir`, slim service set):
   - project ID from the worktree name
   - a free port block picked at start
-  - writes `.env.local` with that stack's URL and keys (`host.docker.internal` when run from the devcontainer)
+  - writes `.env.local` with that stack's keys and two URLs: the browser-facing `NEXT_PUBLIC_SUPABASE_URL` (`http://localhost:<port>`, since the stack's ports are published on the host and the browser runs there) and a server-side URL for the app server (`http://host.docker.internal:<port>` when run from the devcontainer, else the same localhost URL). Today one variable serves both, so server code needs a server-only override that falls back to `NEXT_PUBLIC_SUPABASE_URL`
+  - the devcontainer adds `--add-host=host.docker.internal:host-gateway` to `runArgs`, because Docker Engine on Linux does not define that name
   - a `stop` command
   - slim stack: Postgres, Auth, REST gateway; add Studio or Mailpit on request
 - **Supported setups (README):** Windows uses WSL2 with Docker Desktop's WSL2 backend, cloned into the WSL filesystem or a container volume. macOS uses Docker Desktop or similar. Linux uses Docker Engine. Host-mode prerequisites: Node 22, Docker, Git LFS.
@@ -112,7 +118,7 @@ Enable Project #9's built-in workflows only: auto-add from this repo, linked PR 
 
 1. **Prototype first:** run the slim Supabase stack through the host's Docker from inside a devcontainer and confirm no failing bind mounts. Measure memory per stack.
 2. `docs/agents/workflow.md`: the loop, label-to-skill table, human gates, `to-spec` as triage gate, CONTEXT.md as glossary.
-3. Issue forms and the `intake` skill.
+3. Issue forms, the footer workflow and the `intake` skill.
 4. PR template (on `pr`'s outline), risk labeler, "Review queue" view.
 5. Weekly friction collector workflow and the Retro view.
 6. Per-session Supabase script, devcontainer, supported setups in the README.
