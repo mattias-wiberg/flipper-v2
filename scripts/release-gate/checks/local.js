@@ -36,11 +36,12 @@ const install = {
         "run the gate through `pnpm run gate:release` so the install uses the repository's pnpm",
       );
     }
-    const result = await run(
-      process.execPath,
-      [pnpmCli, "install", "--frozen-lockfile"],
-      { timeoutMs: 900_000 },
-    );
+    // Corepack's pnpm is a JS file; standalone installs are a native program.
+    const args = ["install", "--frozen-lockfile"];
+    const [command, commandArgs] = /\.[cm]?js$/.test(pnpmCli)
+      ? [process.execPath, [pnpmCli, ...args]]
+      : [pnpmCli, args];
+    const result = await run(command, commandArgs, { timeoutMs: 900_000 });
     if (result.code !== 0) {
       throw new Error("pnpm install --frozen-lockfile failed");
     }
