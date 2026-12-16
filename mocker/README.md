@@ -1,14 +1,14 @@
 # Upgrade verification contract
 
 Run these checks from a clean checkout before and after the dependency and
-component upgrade. `npm ci` verifies that the committed lockfile produces a
-clean installation.
+component upgrade. `pnpm install --frozen-lockfile` verifies that the committed
+lockfile produces a clean installation.
 
 ```sh
-npm ci
-npx tsc --noEmit
-npx jest --runInBand
-npm run build
+pnpm install --frozen-lockfile
+pnpm exec tsc --noEmit
+pnpm exec jest --runInBand
+pnpm run build
 ```
 
 The Jest result must be compared with the baseline below. Existing failures
@@ -31,7 +31,7 @@ Keep this baseline separate from any failures introduced by the upgrade.
 The raw market-order capture can be replayed through the real ingest route and
 compared with the checked-in expected result.
 
-`npm run test:golden` also runs the production deal calculator over the orders
+`pnpm run test:golden` also runs the production deal calculator over the orders
 exported from that replay. It uses the exporter’s ID order, fixed deal settings,
 and a fixed timestamp in place of each database-generated creation time.
 `tests/golden/deals.expected.json` captures the result from `d0be652` using the
@@ -44,7 +44,7 @@ to the deal result.
 
 Before running the test:
 
-- Start the app with `npm run dev`.
+- Start the app with `pnpm run dev`.
 - Set `FLIPPER_INGESTION_TOKEN` to a dedicated validation token that exists in
   the configured Supabase database. Keep the token in an ignored local env
   file or protected operator environment; never commit it.
@@ -58,8 +58,8 @@ Replay the fixture and compare the SHA-256 hash of a temporary export with the
 checked-in expected output:
 
 ```sh
-npm run mock:order:ingest
-npm run golden:orders
+pnpm run mock:order:ingest
+pnpm run golden:orders
 ```
 
 By default the replay targets the local app (`http://localhost:3000`) and uses
@@ -128,7 +128,7 @@ Database-generated `created_at` values are omitted so the fixture is stable
 across replays. Use `--include-created-at` when an exact database snapshot is
 required.
 
-The replay requires a running app (`npm run dev`), a Supabase project with the
+The replay requires a running app (`pnpm run dev`), a Supabase project with the
 service-role credentials in `.env`, and a fresh token or an order state cleaned
 of rows from previous runs. The raw capture also needs to be present from Git
 LFS. The ingest route upserts orders but does not remove rows missing from a

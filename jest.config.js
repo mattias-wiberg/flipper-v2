@@ -16,5 +16,8 @@ module.exports = {
       },
     ],
   },
-  transformIgnorePatterns: ["/node_modules/(?!(?:@tanstack)/)"],
+  // pnpm stores packages at node_modules/.pnpm/<id>/node_modules/<name>.
+  transformIgnorePatterns: [
+    "/node_modules/(?!(?:\\.pnpm/[^/]+/node_modules/)?@tanstack/)",
+  ],
 };

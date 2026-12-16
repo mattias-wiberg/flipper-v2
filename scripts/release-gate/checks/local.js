@@ -1,5 +1,5 @@
 // Local release-gate evidence: install, typecheck, tests, and production build.
-// npm ci is opt-in because it rewrites node_modules.
+// The clean install is opt-in because it rewrites node_modules.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
@@ -10,7 +10,7 @@ function localBin(...segments) {
   const binary = path.join(REPO_ROOT, "node_modules", ...segments);
   if (!fs.existsSync(binary)) {
     throw new Error(
-      `node_modules/${segments.join("/")} is missing; run npm ci first`,
+      `node_modules/${segments.join("/")} is missing; run pnpm install first`,
     );
   }
   return binary;
@@ -27,22 +27,28 @@ const install = {
   optional: true,
   required: (config) => config.local.install,
   async run() {
-    const npmCli = process.env.npm_execpath;
-    if (!npmCli || !fs.existsSync(npmCli)) {
+    // npm also sets npm_execpath, and its `install` would write package-lock.json.
+    const pnpmCli = process.env.npm_execpath;
+    const startedByPnpm =
+      process.env.npm_config_user_agent?.startsWith("pnpm/");
+    if (!startedByPnpm || !pnpmCli || !fs.existsSync(pnpmCli)) {
       throw new Error(
-        "run the gate through `npm run gate:release` so `npm ci` can use the repository's npm",
+        "run the gate through `pnpm run gate:release` so the install uses the repository's pnpm",
       );
     }
-    const result = await run(process.execPath, [npmCli, "ci"], {
-      timeoutMs: 900_000,
-    });
+    // Corepack's pnpm is a JS file; standalone installs are a native program.
+    const args = ["install", "--frozen-lockfile"];
+    const [command, commandArgs] = /\.[cm]?js$/.test(pnpmCli)
+      ? [process.execPath, [pnpmCli, ...args]]
+      : [pnpmCli, args];
+    const result = await run(command, commandArgs, { timeoutMs: 900_000 });
     if (result.code !== 0) {
-      throw new Error("npm ci failed");
+      throw new Error("pnpm install --frozen-lockfile failed");
     }
-    return "npm ci installed the committed lockfile without errors";
+    return "pnpm install --frozen-lockfile installed the committed lockfile without errors";
   },
   skipNote:
-    "RELEASE_GATE_INSTALL is not set; run the gate on a disposable checkout with RELEASE_GATE_INSTALL=1 to record a clean install, because npm ci rewrites node_modules",
+    "RELEASE_GATE_INSTALL is not set; run the gate on a disposable checkout with RELEASE_GATE_INSTALL=1 to record a clean install, because pnpm install --frozen-lockfile rewrites node_modules",
 };
 
 const typecheck = {
@@ -55,7 +61,7 @@ const typecheck = {
       ["--noEmit"],
     );
     if (result.code !== 0) {
-      throw new Error("TypeScript reported errors (npx tsc --noEmit)");
+      throw new Error("TypeScript reported errors (pnpm run typecheck)");
     }
     return "tsc --noEmit passed";
   },

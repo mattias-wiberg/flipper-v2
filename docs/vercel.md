@@ -1,7 +1,7 @@
 # Vercel deployment
 
 Use the existing Next.js project `flipper-v2` under
-`mattiaswibergs-projects`. Build from the repository root with `npm run build`
+`mattiaswibergs-projects`. Build from the repository root with `pnpm run build`
 on Node.js 22.x. The production branch is `main`.
 
 ## Environment
@@ -21,7 +21,7 @@ deployment URL. [Preview Auth setup](auth.md#preview-auth-check) covers
 deployment approval, the Supabase callback, and cleanup.
 
 With the deployment variables exported locally, run
-`npm run verify:env -- --build` to check the build inputs. Omit `-- --build`
+`pnpm run verify:env -- --build` to check the build inputs. Omit `-- --build`
 when checking the running deployment's variable set, including the server key.
 
 See [Auth provider configuration](auth.md#supabase-auth-provider-configuration)
@@ -35,12 +35,12 @@ for the managed Supabase Site URL and callback allowlist.
    `vercel deploy --prod --skip-domain` from a clean checkout linked to
    the existing project.
 2. Verify the staged deployment at its Vercel URL. Run
-   `npm run verify:deployment` with `DEPLOYMENT_BASE_URL` set to that URL
+   `pnpm run verify:deployment` with `DEPLOYMENT_BASE_URL` set to that URL
    when it is publicly reachable. A protected deployment requires an
    authorized session to check it. Verify the home page and
    `/api/health` before promoting.
 3. Promote the staged deployment with `vercel promote <deployment-url>`.
-4. Run `npm run verify:deployment` against the public domain. Use the
+4. Run `pnpm run verify:deployment` against the public domain. Use the
    [release gate](release-gate.md) with a designated test account and token to
    verify sign-in, session refresh, and ingestion on the canonical origin.
 

@@ -1,5 +1,6 @@
 {
   "private": true,
+  "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -7,7 +8,7 @@
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && node node_modules/typescript-native/bin/tsc --noEmit",
     "test": "jest --ci",
-    "local": "husky install && npm run db:start && npm run db:generate:types:local",
+    "local": "husky install && pnpm run db:start && pnpm run db:generate:types:local",
     "db:start": "supabase db start",
     "db:migrate": "supabase db diff | supabase migration new",
     "db:generate:types:local": "supabase gen types typescript --local > database.types.ts",
@@ -17,8 +18,8 @@
     "sync:ao-dumps": "node --experimental-fetch utils/syncAoDumps.js",
     "format:items": "node utils/itemsFormatter.js",
     "format:world": "node utils/worldFormatter.js",
-    "format:data": "npm run format:items && npm run format:world",
-    "update:ao-data": "npm run sync:ao-dumps && npm run format:data",
+    "format:data": "pnpm run format:items && pnpm run format:world",
+    "update:ao-data": "pnpm run sync:ao-dumps && pnpm run format:data",
     "debug:items-formatter": "node --inspect-brk utils/itemsFormatter.js",
     "verify:deployment": "node scripts/verify-deployment.mjs",
     "verify:env": "node scripts/validate-production-env.mjs",
@@ -56,6 +57,7 @@
     "@swc/core": "^1.16.2",
     "@swc/jest": "^0.2.39",
     "@tailwindcss/postcss": "^4.3.3",
+    "@tanstack/table-core": "^9.3.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.2",
     "@types/react": "^19.3.0",
@@ -71,5 +73,12 @@
     "tailwindcss": "^4.3.3",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-native": "npm:typescript@7.0.2"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@parcel/watcher",
+      "@swc/core",
+      "unrs-resolver"
+    ]
   }
 }

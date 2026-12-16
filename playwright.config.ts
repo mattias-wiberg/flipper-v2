@@ -9,7 +9,7 @@ const supabaseAnonKey = process.env.FLIPPER_SMOKE_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseAnonKey) {
   throw new Error(
-    "Run npm run test:smoke to start and seed the test database.",
+    "Run pnpm run test:smoke to start and seed the test database.",
   );
 }
 
@@ -23,7 +23,7 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `npm run build && npm run start -- --hostname ${hostname} --port ${port}`,
+    command: `pnpm run build && pnpm run start --hostname ${hostname} --port ${port}`,
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
     timeout: 300_000,

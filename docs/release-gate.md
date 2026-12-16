@@ -8,7 +8,7 @@ Supabase project and Umami database. See [What the gate writes](#what-the-gate-w
 
 It complements two narrower checks:
 
-- `npm run verify:deployment` — the secret-free public boundary check (health,
+- `pnpm run verify:deployment` — the secret-free public boundary check (health,
   public pages, canonical metadata). The gate reuses the same assertions.
 - The manual operator checklist in [Operations](operations.md) covers DNS and TLS,
   provider configuration read-back, email delivery, dashboard access, rollback.
@@ -20,31 +20,31 @@ serves the canonical domain on Vercel. Keep the previous known-good deployment
 available for rollback until the deployed phase reports `ACCEPTED`.
 
 ```sh
-npm ci
-npx playwright install chromium   # once per machine; needed for Auth and analytics checks
-npm run gate:release              # deployed checks
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium   # once per machine; needed for Auth and analytics checks
+pnpm run gate:release              # deployed checks
 ```
 
 Include a clean install when running the gate from a disposable checkout:
 
 ```sh
-RELEASE_GATE_LOCAL=1 RELEASE_GATE_INSTALL=1 npm run gate:release
+RELEASE_GATE_LOCAL=1 RELEASE_GATE_INSTALL=1 pnpm run gate:release
 ```
 
-`RELEASE_GATE_INSTALL=1` runs `npm ci`, which replaces `node_modules`; use a
-disposable checkout (a release worktree) rather than a working tree you are
-editing.
+`RELEASE_GATE_INSTALL=1` runs `pnpm install --frozen-lockfile`, which replaces
+`node_modules`; use a disposable checkout (a release worktree) rather than a
+working tree you are editing.
 
 Phase selection:
 
 ```sh
-npm run gate:release -- deployed   # deployed evidence only (the default)
-npm run gate:release -- local      # repository evidence only, before deploying
-npm run gate:release -- all        # both (RELEASE_GATE_LOCAL=1 does the same by default)
+pnpm run gate:release -- deployed   # deployed evidence only (the default)
+pnpm run gate:release -- local      # repository evidence only, before deploying
+pnpm run gate:release -- all        # both (RELEASE_GATE_LOCAL=1 does the same by default)
 ```
 
-npm 11 treats unknown `--flags` as its own configuration, so the phase is a bare
-word. The gate also accepts `RELEASE_GATE_LOCAL=1` to select both phases without
+pnpm passes the `--` separator through to the script, which ignores it; the
+phase itself is a bare word. The gate also accepts `RELEASE_GATE_LOCAL=1` to select both phases without
 arguments.
 
 A local-only run says so: its verdict covers the local phase, not a deployment.
@@ -78,16 +78,16 @@ Secrets are read from the process environment only. Never commit them, paste
 them into an issue, or put them in the repository; only the names below are
 documented.
 
-| Variable                                                            | Needed for                                              | Notes                                                                                                                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable                                                            | Needed for                                              | Notes                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `RELEASE_BASE_URL`                                                  | all deployed checks                                     | Origin under test, e.g. `https://flipper.mattiaswiberg.com`. Unset means no deployed check runs (dry run). `https` is required; `http` is only accepted for `localhost`/`127.0.0.1`. The expected configured public origin always comes from `site-url.config.json`, so a deployment built for another origin is rejected. |
-| `SMOKE_EMAIL`, `SMOKE_PASSWORD`                                     | Auth lifecycle                                          | Controlled, verified account. Both or neither; partial values skip Auth by name.                                                                                                                                                                                                                                                |
-| `SMOKE_INGESTION_TOKEN`                                             | ingestion probes, golden replay                         | Dedicated validation token (v4 UUID) whose orders the gate may delete; see "What the gate writes".                                                                                                                                                                                                                              |
-| `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`             | persisted-order proof, golden replay, data independence | The existing production project. Reads plus the transient token-scoped writes described under "What the gate writes".                                                                                                                                                                                                           |
-| `UMAMI_URL`, `UMAMI_USERNAME`, `UMAMI_PASSWORD`, `UMAMI_WEBSITE_ID` | Umami surface, page view, recorded privacy              | Operator account and the Flipper website identifier.                                                                                                                                                                                                                                                                            |
-| `RELEASE_GATE_LOCAL`                                                | `local` phase                                           | Selects the local phase in addition to deployed checks; combine with `RELEASE_BASE_URL`, or use `npm run gate:release -- local` for local evidence alone.                                                                                                                                                                       |
-| `RELEASE_GATE_INSTALL`                                              | `local.install`                                         | Runs `npm ci`.                                                                                                                                                                                                                                                                                                                  |
-| `RELEASE_GATE_REPORT`                                               | evidence path                                           | Default `release-gate-report.json` in the current directory.                                                                                                                                                                                                                                                                    |
+| `SMOKE_EMAIL`, `SMOKE_PASSWORD`                                     | Auth lifecycle                                          | Controlled, verified account. Both or neither; partial values skip Auth by name.                                                                                                                                                                                                                                           |
+| `SMOKE_INGESTION_TOKEN`                                             | ingestion probes, golden replay                         | Dedicated validation token (v4 UUID) whose orders the gate may delete; see "What the gate writes".                                                                                                                                                                                                                         |
+| `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`             | persisted-order proof, golden replay, data independence | The existing production project. Reads plus the transient token-scoped writes described under "What the gate writes".                                                                                                                                                                                                      |
+| `UMAMI_URL`, `UMAMI_USERNAME`, `UMAMI_PASSWORD`, `UMAMI_WEBSITE_ID` | Umami surface, page view, recorded privacy              | Operator account and the Flipper website identifier.                                                                                                                                                                                                                                                                       |
+| `RELEASE_GATE_LOCAL`                                                | `local` phase                                           | Selects the local phase in addition to deployed checks; combine with `RELEASE_BASE_URL`, or use `pnpm run gate:release -- local` for local evidence alone.                                                                                                                                                                 |
+| `RELEASE_GATE_INSTALL`                                              | `local.install`                                         | Runs `pnpm install --frozen-lockfile`.                                                                                                                                                                                                                                                                                     |
+| `RELEASE_GATE_REPORT`                                               | evidence path                                           | Default `release-gate-report.json` in the current directory.                                                                                                                                                                                                                                                               |
 
 Example (PowerShell and POSIX shells both accept environment variables set in
 your own shell profile, a protected CI secret store, or an ignored `.env` file
@@ -99,7 +99,7 @@ export SMOKE_EMAIL=... SMOKE_PASSWORD=...
 export SMOKE_INGESTION_TOKEN=...
 export NEXT_PUBLIC_SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
 export UMAMI_URL=https://umami.mattiaswiberg.com UMAMI_USERNAME=... UMAMI_PASSWORD=... UMAMI_WEBSITE_ID=...
-npm run gate:release
+pnpm run gate:release
 ```
 
 ## What the gate writes
@@ -127,12 +127,12 @@ guarantee.
 
 ### Local phase
 
-| Check             | Required                        | Proves                                                                                                                                                                                                                                               |
-| ----------------- | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `local.install`   | with `RELEASE_GATE_INSTALL=1`   | `npm ci` installs the committed lockfile cleanly.                                                                                                                                                                                                    |
-| `local.typecheck` | yes                             | `tsc --noEmit` passes.                                                                                                                                                                                                                               |
-| `local.tests`     | yes                             | Jest passes; results are compared with `scripts/release-gate/jest-baseline.json`.                                                                                                                                                                    |
-| `local.build`     | yes                             | `next build` succeeds with `NEXT_PUBLIC_SITE_URL` set to the configured origin.                                                                                                                                                                      |
+| Check             | Required                      | Proves                                                                            |
+| ----------------- | ----------------------------- | --------------------------------------------------------------------------------- |
+| `local.install`   | with `RELEASE_GATE_INSTALL=1` | `pnpm install --frozen-lockfile` installs the committed lockfile cleanly.         |
+| `local.typecheck` | yes                           | `tsc --noEmit` passes.                                                            |
+| `local.tests`     | yes                           | Jest passes; results are compared with `scripts/release-gate/jest-baseline.json`. |
+| `local.build`     | yes                           | `next build` succeeds with `NEXT_PUBLIC_SITE_URL` set to the configured origin.   |
 
 The build runs with placeholder `NEXT_PUBLIC_SUPABASE_URL` /
 `NEXT_PUBLIC_SUPABASE_ANON_KEY` values when they are absent, because the shared
@@ -154,7 +154,7 @@ landed. Never add an entry to hide a regression, and never weaken an assertion.
 
 All deployed checks contact `RELEASE_BASE_URL` directly. The expected-origin
 assertions come from `scripts/deployment-boundary.js`, the same module behind
-`npm run verify:deployment`.
+`pnpm run verify:deployment`.
 
 | Check                                                                                                  | Required    | Proves                                                                                                                                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------ | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,7 +162,7 @@ assertions come from `scripts/deployment-boundary.js`, the same module behind
 | `deployed.protected-access`                                                                            | yes         | Unauthenticated `/authenticated/deals` redirects to `/log-in` on the configured origin, even with injected `X-Forwarded-Host`/`X-Forwarded-Proto`.                                                                                                                                                                    |
 | `deployed.callback-origin`                                                                             | yes         | `/auth/callback` with a missing code, hostile `redirect_to` (absolute, protocol-relative), and spoofed forwarded headers never leaves the configured origin.                                                                                                                                                          |
 | `deployed.stateless-boundary`                                                                          | yes         | The development recorder returns `404` in production: the running service does not need local application files.                                                                                                                                                                                                      |
-| `deployed.data-independence`                                                                           | yes         | The existing Supabase `orders` table is readable directly.                                                                                                                                                                                                                   |
+| `deployed.data-independence`                                                                           | yes         | The existing Supabase `orders` table is readable directly.                                                                                                                                                                                                                                                            |
 | `deployed.auth-lifecycle`                                                                              | yes         | Real browser: sign-in with the controlled account reaches `/authenticated/deals`; an expired access token is refreshed by the deployed session proxy while the protected page still renders; sign-out clears the session and returns to `/log-in`; the forgot-password form accepts the reset request.                |
 | `deployed.auth-signin`, `deployed.session-refresh`, `deployed.auth-signout`, `deployed.password-reset` | sub-results | Recorded individually so a failure names the step.                                                                                                                                                                                                                                                                    |
 | `deployed.password-reset-email`                                                                        | optional    | Email delivery stays operator-gated: without a mailbox adapter the gate skips it and says so instead of claiming it.                                                                                                                                                                                                  |

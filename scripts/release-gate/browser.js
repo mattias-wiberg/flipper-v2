@@ -1,7 +1,7 @@
 // Browser automation for the Auth and analytics checks.
 //
 // Playwright is a devDependency, and its Chromium build is installed
-// separately (`npx playwright install chromium`). When either is missing the
+// separately (`pnpm exec playwright install chromium`). When either is missing the
 // checks skip with the exact operator command instead of failing, so the gate
 // still runs its HTTP checks on a machine without a browser.
 const { skip } = require("./skip.js");
@@ -19,7 +19,7 @@ async function launchBrowser() {
     playwright = require("playwright");
   } catch {
     throw skip(
-      "playwright is not installed; run `npm i -D playwright && npx playwright install chromium` to enable browser checks",
+      "playwright is not installed; run `pnpm install && pnpm exec playwright install chromium` to enable browser checks",
     );
   }
 
@@ -27,7 +27,7 @@ async function launchBrowser() {
     return await playwright.chromium.launch({ headless: true });
   } catch {
     throw skip(
-      "Playwright Chromium is not installed; run `npx playwright install chromium` to enable browser checks",
+      "Playwright Chromium is not installed; run `pnpm exec playwright install chromium` to enable browser checks",
     );
   }
 }

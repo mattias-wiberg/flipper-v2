@@ -57,7 +57,7 @@ const fullItems = readJson(itemDataPath);
 
 if (!fullItems || Array.isArray(fullItems) || !fullItems.items) {
   throw new Error(
-    "utils/items.json must be the raw Albion item dump. Run npm run sync:ao-dumps before formatting items.",
+    "utils/items.json must be the raw Albion item dump. Run pnpm run sync:ao-dumps before formatting items.",
   );
 }
 
