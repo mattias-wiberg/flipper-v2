@@ -1,9 +1,9 @@
 // Flipper release gate: one environment-gated, black-box proof that a candidate
 // release is a known-good release.
 //
-//   npm run gate:release                    # deployed checks (needs RELEASE_BASE_URL)
-//   RELEASE_GATE_LOCAL=1 npm run gate:release
-//   npm run gate:release -- --phase local
+//   pnpm run gate:release                   # deployed checks (needs RELEASE_BASE_URL)
+//   RELEASE_GATE_LOCAL=1 pnpm run gate:release
+//   pnpm run gate:release -- local
 //
 // With no release environment configured every check is skipped and the gate
 // exits 0 as a dry run. Once a target is configured, a failed required check or
@@ -65,9 +65,9 @@ function parseArguments(argv) {
       options.phase = argument.slice("--phase=".length);
       continue;
     }
-    // npm 11 treats unknown `--flags` as its own configuration, so the
+    // pnpm forwards the `--` separator, which is skipped here, and the
     // documented invocation passes the phase as a bare word:
-    //   npm run gate:release -- local
+    //   pnpm run gate:release -- local
     if (!argument.startsWith("-") && !options.phase) {
       options.phase = argument;
     }
@@ -76,11 +76,11 @@ function parseArguments(argv) {
 }
 
 function printHelp() {
-  process.stdout.write(`Usage: npm run gate:release -- [local|deployed|all]
+  process.stdout.write(`Usage: pnpm run gate:release -- [local|deployed|all]
 
 Phases (a bare word, or --phase <name> when the script is run directly):
   deployed   Black-box checks against RELEASE_BASE_URL (default when unset: skipped)
-  local      npm ci, tsc, Jest, and production build
+  local      pnpm install --frozen-lockfile, tsc, Jest, and production build
   all        Both phases
 
 Environment:
@@ -95,7 +95,7 @@ Environment:
   UMAMI_PASSWORD            Umami operator password
   UMAMI_WEBSITE_ID          Flipper website identifier in Umami
   RELEASE_GATE_LOCAL=1      Select the local phase by default
-  RELEASE_GATE_INSTALL=1    Record a clean npm ci (rewrites node_modules)
+  RELEASE_GATE_INSTALL=1    Record a clean pnpm install (rewrites node_modules)
   RELEASE_GATE_REPORT       Evidence path (default release-gate-report.json)
 
 Secrets are read from the environment only and are never printed or written.
@@ -261,7 +261,7 @@ async function main() {
   report.finishedAt = new Date().toISOString();
 
   const evidence = toJson(report, verdict, {
-    command: `npm run gate:release${process.argv.length > 2 ? ` -- ${process.argv.slice(2).join(" ")}` : ""}`,
+    command: ["pnpm run gate:release", ...process.argv.slice(2)].join(" "),
     phases,
     notes: config.notes,
   });

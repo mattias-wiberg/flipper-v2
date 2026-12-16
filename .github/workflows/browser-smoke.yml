@@ -32,24 +32,28 @@ jobs:
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Set up pnpm
+        if: steps.changes.outputs.docs_only != 'true'
+        uses: pnpm/action-setup@v6
+
       - name: Set up Node.js
         if: steps.changes.outputs.docs_only != 'true'
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
-      - name: Install npm dependencies
+      - name: Install dependencies
         if: steps.changes.outputs.docs_only != 'true'
-        run: npm ci
+        run: pnpm install --frozen-lockfile
 
       - name: Install Chromium and system dependencies
         if: steps.changes.outputs.docs_only != 'true'
-        run: npx playwright install --with-deps --only-shell chromium
+        run: pnpm exec playwright install --with-deps --only-shell chromium
 
       - name: Run browser tests with disposable Supabase
         if: steps.changes.outputs.docs_only != 'true'
-        run: npm run test:smoke
+        run: pnpm run test:smoke
 
       - name: Upload Playwright traces
         if: failure()

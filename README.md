@@ -11,8 +11,8 @@ scheduled cleanup. The public origin is
 Copy `.env.example` to `.env.local` and configure local Supabase values.
 
 ```sh
-npm ci
-npm run dev
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
 
 The development server runs at `http://localhost:3000`.
@@ -23,10 +23,10 @@ Pull requests targeting `main` run Lint, TypeScript, and Jest as separate GitHub
 Actions checks. To run the same checks locally with Node.js 22.13 or newer:
 
 ```sh
-npm ci
-npm run lint
-npm run typecheck
-npm test
+pnpm install --frozen-lockfile
+pnpm run lint
+pnpm run typecheck
+pnpm test
 ```
 
 Lint uses Next.js's Core Web Vitals and TypeScript ESLint presets. The presets
@@ -40,9 +40,9 @@ Start Docker and run the same Chromium suite used by the **Chromium Smoke** PR
 check. The test uses ports 3100, 55321, and 55322.
 
 ```sh
-npm ci
-npx playwright install --only-shell chromium
-npm run test:smoke
+pnpm install --frozen-lockfile
+pnpm exec playwright install --only-shell chromium
+pnpm run test:smoke
 ```
 
 Each run starts a fresh local Supabase stack, applies the checked-in migrations,
@@ -62,7 +62,7 @@ serves the app on port 3120. Chromium is unnecessary for this check.
 
 ```sh
 git lfs pull --include="mocker/data/marketorders.*"
-npm run test:golden
+pnpm run test:golden
 ```
 
 The **Golden Ingestion and Deals** PR check runs independently of Chromium.
@@ -80,7 +80,7 @@ public DNS, and rollback. Auth and ingestion behavior are documented in
 Run the public checks against the canonical domain after a rollout.
 
 ```sh
-npm run verify:deployment
+pnpm run verify:deployment
 ```
 
 The [release gate](docs/release-gate.md) also checks the production build,

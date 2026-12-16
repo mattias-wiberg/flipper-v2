@@ -401,7 +401,7 @@ the outage are dropped by the browser.
    the backup-time reference printed for the dump being restored — not the live
    count at the moment of the restore.
 5. **Verify in the dashboard and API** using the restored window, as in the
-   full rehearsal. Then run `npm run gate:release` against the plane; its Umami
+   full rehearsal. Then run `pnpm run gate:release` against the plane; its Umami
    checks must pass before the recovery is accepted
    ([`release-gate.md`](release-gate.md)).
 6. **Accept or revert.** Once accepted, keep `umami_pre_restore` for the

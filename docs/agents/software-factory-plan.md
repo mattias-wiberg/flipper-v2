@@ -101,7 +101,7 @@ Enable Project #9's built-in workflows only: auto-add from this repo, linked PR 
 ### Development environment
 
 - **Harnesses run where their UI works.** Editor-based agents (Copilot Chat, Cursor, the Claude Code extension) and CLIs work in the devcontainer. Desktop apps (Claude, Codex, Copilot) run on the host in a worktree.
-- **Devcontainer is the shared toolchain:** Node 22, `gh`, Git LFS, `npm ci` and Playwright Chromium on create. The Supabase CLI comes from npm (devDependency). **Uses the host's Docker** (docker-outside-of-docker): shared image cache, no privileged container.
+- **Devcontainer is the shared toolchain:** Node 22, `gh`, Git LFS, `pnpm install --frozen-lockfile` and Playwright Chromium on create. The Supabase CLI comes from npm (devDependency). **Uses the host's Docker** (docker-outside-of-docker): shared image cache, no privileged container.
 - **Per-session Supabase via one script**, generalised from `tests/smoke/run.mjs` (unique `project_id`, own config and `--workdir`, slim service set):
   - project ID from the worktree name
   - a free port block picked at start

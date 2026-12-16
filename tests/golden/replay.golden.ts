@@ -23,7 +23,7 @@ test("golden ingestion and deal calculation", async ({ baseURL }) => {
     !key ||
     !baseURL
   ) {
-    throw new Error("Start this check with npm run test:golden.");
+    throw new Error("Start this check with pnpm run test:golden.");
   }
   const token = randomUUID();
   const orderExport = join(workdir, "orders.actual.json");

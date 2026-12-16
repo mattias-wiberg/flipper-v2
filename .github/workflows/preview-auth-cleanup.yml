@@ -23,10 +23,11 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: npm ci --omit=dev
+      - run: pnpm install --frozen-lockfile --prod
       - run: node scripts/preview-auth/cleanup.js
         env:
           PREVIEW_AUTH_EMAIL_DOMAIN: ${{ vars.PREVIEW_AUTH_EMAIL_DOMAIN }}

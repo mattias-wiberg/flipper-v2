@@ -319,6 +319,6 @@ All HTTP checks above use only the throwaway account's own token and rows.
 
 No ingestion re-run is outstanding on beta: Finding 1 is resolved by the
 2026-10-21 replay and Finding 2 (AC5) by the 2026-10-22 release gate. Re-run
-`npm run gate:release` after any release that changes ingestion; its deployed
+`pnpm run gate:release` after any release that changes ingestion; its deployed
 checks repeat the matrix above against the deployed service. See the
 [Vercel runbook](vercel.md) for deployment verification.
