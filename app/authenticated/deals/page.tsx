@@ -1,4 +1,5 @@
 import { getDeals } from "@/lib/deals";
+import { fetchAllPages } from "@/lib/fetchAllPages";
 import { getItemName } from "@/utils/items";
 import { createClient } from "@/utils/supabase/server";
 import { parseDealSearchParams } from "@/utils/utils";
@@ -33,31 +34,29 @@ export default async function Deals({
     profitGate,
   } = parseDealSearchParams(params);
 
-  let buyOrderQuery = supabase
-    .from("orders")
-    .select(
-      "id, item_type_id, location_id, item_group_type_id, enchantment_level, quality_level, unit_price_silver, amount, created_at"
-    )
-    .eq("action_type", "request");
-  if (tier) {
-    buyOrderQuery = buyOrderQuery.eq("tier", tier);
-  }
-  const buyOrders = await buyOrderQuery;
+  const buyOrders = await fetchAllPages(() => {
+    const query = supabase
+      .from("orders")
+      .select(
+        "id, item_type_id, location_id, item_group_type_id, enchantment_level, quality_level, unit_price_silver, amount, created_at"
+      )
+      .eq("action_type", "request");
+    return tier ? query.eq("tier", tier) : query;
+  });
   if (buyOrders.error) {
     console.error("Error fetching buy orders:", buyOrders.error);
     return <div>Error fetching buy orders</div>;
   }
 
-  let sellOrderQuery = supabase
-    .from("orders")
-    .select(
-      "id, item_type_id, location_id, item_group_type_id, tier, enchantment_level, quality_level, unit_price_silver, amount, created_at"
-    )
-    .eq("action_type", "offer");
-  if (tier) {
-    sellOrderQuery = sellOrderQuery.eq("tier", tier);
-  }
-  const sellOrders = await sellOrderQuery;
+  const sellOrders = await fetchAllPages(() => {
+    const query = supabase
+      .from("orders")
+      .select(
+        "id, item_type_id, location_id, item_group_type_id, tier, enchantment_level, quality_level, unit_price_silver, amount, created_at"
+      )
+      .eq("action_type", "offer");
+    return tier ? query.eq("tier", tier) : query;
+  });
   if (sellOrders.error) {
     console.error("Error fetching sell orders:", sellOrders.error);
     return <div>Error fetching sell orders</div>;
