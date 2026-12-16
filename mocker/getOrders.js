@@ -186,7 +186,7 @@ async function getOrders({
   const orders = [];
   const baseUrl = url.replace(/\/+$/, "");
 
-  for (let offset = 0; ; offset += pageSize) {
+  for (let offset = 0; ;) {
     const query = new URLSearchParams({
       select: columns.join(","),
       token: `eq.${token}`,
@@ -212,11 +212,12 @@ async function getOrders({
     if (!Array.isArray(batch)) {
       throw new Error("Supabase orders query returned a non-array response");
     }
-    orders.push(...batch);
-
-    if (batch.length < pageSize) {
+    // Stop only on an empty page: a short page may just be the max-rows cap.
+    if (batch.length === 0) {
       return orders;
     }
+    orders.push(...batch);
+    offset += batch.length;
   }
 }
 
