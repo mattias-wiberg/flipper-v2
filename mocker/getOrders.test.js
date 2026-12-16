@@ -190,7 +190,8 @@ describe("golden order exporter", () => {
     const fetchMock = jest
       .spyOn(global, "fetch")
       .mockResolvedValueOnce({ ok: true, json: async () => rows })
-      .mockResolvedValueOnce({ ok: true, json: async () => [rows[0]] });
+      .mockResolvedValueOnce({ ok: true, json: async () => [rows[0]] })
+      .mockResolvedValueOnce({ ok: true, json: async () => [] });
 
     const exported = [...rows, rows[0]];
     const result = await main({
@@ -205,13 +206,15 @@ describe("golden order exporter", () => {
     expect(fs.readFileSync(output, "utf8")).toBe(
       `${JSON.stringify(exported)}\n`,
     );
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // A short page may be the max-rows cap, so paging stops only on an empty page.
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock.mock.calls[0][0]).toContain(
       "https://example.supabase.co/rest/v1/orders?",
     );
     expect(fetchMock.mock.calls[0][0]).toContain("token=eq.test-token");
     expect(fetchMock.mock.calls[0][0]).toContain("offset=0");
     expect(fetchMock.mock.calls[1][0]).toContain("offset=2");
+    expect(fetchMock.mock.calls[2][0]).toContain("offset=3");
     expect(fetchMock.mock.calls[0][1]).toEqual({
       headers: {
         apikey: "test-service-role-key",
@@ -245,7 +248,8 @@ describe("golden order exporter", () => {
     const output = temporaryPath("cli-export.json");
     const server = http.createServer((request, response) => {
       response.writeHead(200, { "Content-Type": "application/json" });
-      response.end(JSON.stringify(rows));
+      const offset = new URL(request.url, url).searchParams.get("offset");
+      response.end(JSON.stringify(offset === "0" ? rows : []));
     });
     await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
     const url = `http://127.0.0.1:${server.address().port}`;
