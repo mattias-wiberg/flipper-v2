@@ -13,6 +13,7 @@ export type KeysetQuery<T, E = unknown> = {
  */
 export async function fetchAllPages<T extends { id: number }, E>(
   makeQuery: () => KeysetQuery<T, E>,
+  // Under max-rows (100,000) and well inside the authenticated statement timeout.
   pageSize = 50_000,
 ): Promise<{ data: T[]; error: null } | { data: null; error: E }> {
   const rows: T[] = [];
