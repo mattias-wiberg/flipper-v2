@@ -54,7 +54,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@swc/core": "^1.16.2",
+    "@swc/core": "^1.16.31",
     "@swc/jest": "^0.2.39",
     "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/table-core": "^9.3.1",
