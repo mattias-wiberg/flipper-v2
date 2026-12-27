@@ -67,7 +67,7 @@
     "husky": "^9.1.7",
     "jest": "^30.5.2",
     "playwright": "^1.64.1",
-    "postcss": "^8.5.28",
+    "postcss": "^8.5.35",
     "shadcn": "^4.24.1",
     "supabase": "2.117.0",
     "tailwindcss": "^4.3.3",
