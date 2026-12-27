@@ -27,7 +27,7 @@
     "test:smoke": "node tests/smoke/run.mjs"
   },
   "dependencies": {
-    "@base-ui/react": "^1.8.0",
+    "@base-ui/react": "^1.10.0",
     "@hookform/resolvers": "^7.0.22",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.120.0",
